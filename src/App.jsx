@@ -1,0 +1,718 @@
+import { useState, useEffect, useMemo } from "react";
+import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles } from "lucide-react";
+
+const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
+
+const DEFAULT_RECIPES = [
+  {
+    id: "r1", name: "肉じゃが", category: "煮物", servings: 4, hotCookRatio: 0.4,
+    hotCookTip: "野菜は大きめの乱切りに。崩れやすいじゃがいもは一番上にのせると煮崩れしにくくなります。",
+    ingredients: [
+      { name: "豚バラ薄切り肉", amount: 200, unit: "g", isWater: false },
+      { name: "じゃがいも", amount: 3, unit: "個", isWater: false },
+      { name: "玉ねぎ", amount: 1, unit: "個", isWater: false },
+      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
+      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
+      { name: "みりん", amount: 2, unit: "大さじ", isWater: false },
+      { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
+      { name: "水", amount: 200, unit: "ml", isWater: true },
+    ],
+  },
+  {
+    id: "r2", name: "豚汁", category: "スープ", servings: 4, hotCookRatio: 0.6,
+    hotCookTip: "具材とだし汁を入れて煮物モードで加熱。仕上げに味噌を溶き入れてください。",
+    ingredients: [
+      { name: "豚バラ薄切り肉", amount: 150, unit: "g", isWater: false },
+      { name: "大根", amount: 200, unit: "g", isWater: false },
+      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
+      { name: "ごぼう", amount: 0.5, unit: "本", isWater: false },
+      { name: "こんにゃく", amount: 0.5, unit: "枚", isWater: false },
+      { name: "味噌", amount: 4, unit: "大さじ", isWater: false },
+      { name: "だし汁", amount: 600, unit: "ml", isWater: true },
+    ],
+  },
+  {
+    id: "r3", name: "鶏肉と大根の煮物", category: "煮物", servings: 4, hotCookRatio: 0.3,
+    hotCookTip: "大根は面取りすると味がしみやすくなります。水は控えめでも大根から水分が出ます。",
+    ingredients: [
+      { name: "鶏もも肉", amount: 300, unit: "g", isWater: false },
+      { name: "大根", amount: 400, unit: "g", isWater: false },
+      { name: "しょうが", amount: 1, unit: "かけ", isWater: false },
+      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
+      { name: "みりん", amount: 3, unit: "大さじ", isWater: false },
+      { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
+      { name: "水", amount: 150, unit: "ml", isWater: true },
+    ],
+  },
+  {
+    id: "r4", name: "基本のカレー", category: "カレー", servings: 4, hotCookRatio: 0.375,
+    hotCookTip: "具材の水分で十分とろみが出ます。ルーは加熱終了後、混ぜながら溶かし入れてください。",
+    ingredients: [
+      { name: "豚肉(カレー用)", amount: 300, unit: "g", isWater: false },
+      { name: "じゃがいも", amount: 2, unit: "個", isWater: false },
+      { name: "玉ねぎ", amount: 2, unit: "個", isWater: false },
+      { name: "にんじん", amount: 1, unit: "本", isWater: false },
+      { name: "カレールー", amount: 1, unit: "箱", isWater: false },
+      { name: "水", amount: 800, unit: "ml", isWater: true },
+    ],
+  },
+  {
+    id: "r5", name: "ポトフ", category: "スープ", servings: 4, hotCookRatio: 0.5,
+    hotCookTip: "野菜は皮ごと大きめに切ると煮崩れしにくく、栄養も逃げにくいです。",
+    ingredients: [
+      { name: "ソーセージ", amount: 8, unit: "本", isWater: false },
+      { name: "キャベツ", amount: 0.5, unit: "個", isWater: false },
+      { name: "じゃがいも", amount: 3, unit: "個", isWater: false },
+      { name: "にんじん", amount: 1, unit: "本", isWater: false },
+      { name: "玉ねぎ", amount: 1, unit: "個", isWater: false },
+      { name: "コンソメ", amount: 2, unit: "個", isWater: false },
+      { name: "水", amount: 600, unit: "ml", isWater: true },
+    ],
+  },
+  {
+    id: "r6", name: "筑前煮", category: "煮物", servings: 4, hotCookRatio: 0.5,
+    hotCookTip: "根菜は乱切りにして下から詰めると全体に火が通りやすくなります。",
+    ingredients: [
+      { name: "鶏もも肉", amount: 250, unit: "g", isWater: false },
+      { name: "れんこん", amount: 150, unit: "g", isWater: false },
+      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
+      { name: "ごぼう", amount: 0.5, unit: "本", isWater: false },
+      { name: "こんにゃく", amount: 1, unit: "枚", isWater: false },
+      { name: "しいたけ", amount: 4, unit: "枚", isWater: false },
+      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
+      { name: "みりん", amount: 2, unit: "大さじ", isWater: false },
+      { name: "砂糖", amount: 2, unit: "大さじ", isWater: false },
+      { name: "水", amount: 100, unit: "ml", isWater: true },
+    ],
+  },
+];
+
+const STYLE = `
+.hc-app {
+  --bg: #EFF1E6;
+  --surface: #FFFFFF;
+  --surface-alt: #E4E7D6;
+  --ink: #262420;
+  --ink-soft: #78766a;
+  --indigo: #1F3A3D;
+  --indigo-dark: #16292B;
+  --gold: #D9A62E;
+  --persimmon: #C1502E;
+  --line: #D8D6C5;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif;
+  min-height: 100%;
+}
+.hc-app * { box-sizing: border-box; }
+.hc-display { font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic Pro', sans-serif; }
+.hc-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+.hc-tabbar { background: var(--indigo); }
+.hc-tab { color: #B9C7C4; transition: all .15s ease; border-bottom: 3px solid transparent; }
+.hc-tab.active { color: #fff; border-bottom: 3px solid var(--gold); }
+.hc-tab:hover:not(.active) { color: #fff; }
+
+.hc-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  position: relative;
+}
+.hc-card::before {
+  content: "";
+  position: absolute;
+  top: 14px; left: 14px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.hc-chip {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--indigo-dark);
+  font-weight: 600;
+}
+.hc-btn-primary {
+  background: var(--indigo);
+  color: #fff;
+  border-radius: 10px;
+  transition: background .15s ease;
+}
+.hc-btn-primary:hover { background: var(--indigo-dark); }
+.hc-btn-gold {
+  background: var(--gold);
+  color: var(--indigo-dark);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.hc-btn-gold:hover { filter: brightness(1.05); }
+.hc-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 10px;
+}
+.hc-btn-ghost:hover { background: var(--surface-alt); }
+
+.hc-toggle {
+  width: 46px; height: 26px;
+  background: #D3D0BE;
+  border-radius: 999px;
+  position: relative;
+  transition: background .2s ease;
+  flex-shrink: 0;
+}
+.hc-toggle.on { background: var(--persimmon); }
+.hc-toggle-dot {
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff;
+  transition: left .2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.hc-toggle.on .hc-toggle-dot { left: 23px; }
+
+.hc-day-cell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.hc-day-badge {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--indigo-dark);
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.hc-receipt {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  position: relative;
+}
+.hc-receipt::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, var(--bg) 50%, transparent 50%) 0 0 / 12px 12px,
+    linear-gradient(-135deg, var(--bg) 50%, transparent 50%) 0 0 / 12px 12px;
+  background-repeat: repeat-x;
+}
+
+select.hc-select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+input.hc-input, textarea.hc-input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+input.hc-input:focus, textarea.hc-input:focus, select.hc-select:focus, button:focus-visible {
+  outline: 2px solid var(--persimmon);
+  outline-offset: 1px;
+}
+`;
+
+function loadFont() {
+  if (document.getElementById("hc-font-link")) return;
+  const link = document.createElement("link");
+  link.id = "hc-font-link";
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap";
+  document.head.appendChild(link);
+}
+
+function loadFromStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function scaledAmount(ing, hotcook, recipe) {
+  if (!hotcook || !ing.isWater) return ing.amount;
+  const ratio = recipe?.hotCookRatio ?? 0.5;
+  const v = ing.amount * ratio;
+  return Math.round(v * 10) / 10;
+}
+
+function fmt(n) {
+  return Number.isInteger(n) ? n : Math.round(n * 10) / 10;
+}
+
+export default function App() {
+  const [recipes, setRecipes] = useState(() => loadFromStorage("hc-recipes", DEFAULT_RECIPES));
+  const [weekPlan, setWeekPlan] = useState(() => loadFromStorage("hc-weekplan", {}));
+  const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
+  const [tab, setTab] = useState("recipes");
+  const [openRecipeId, setOpenRecipeId] = useState(null);
+  const [hotCookDetail, setHotCookDetail] = useState(true);
+  const [hotCookShopping, setHotCookShopping] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadFont();
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("hc-recipes", JSON.stringify(recipes));
+    } catch {
+      setError("保存に失敗しました");
+    }
+  }, [recipes]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("hc-weekplan", JSON.stringify(weekPlan));
+    } catch {
+      setError("保存に失敗しました");
+    }
+  }, [weekPlan]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("hc-checked", JSON.stringify(checked));
+    } catch {
+      setError("保存に失敗しました");
+    }
+  }, [checked]);
+
+  const openRecipe = recipes.find((r) => r.id === openRecipeId) || null;
+
+  const shoppingList = useMemo(() => {
+    const map = {};
+    Object.values(weekPlan).forEach((id) => {
+      if (!id) return;
+      const recipe = recipes.find((r) => r.id === id);
+      if (!recipe) return;
+      recipe.ingredients.forEach((ing) => {
+        if (ing.isWater) return;
+        const key = ing.name + "__" + ing.unit;
+        if (!map[key]) map[key] = { name: ing.name, unit: ing.unit, amount: 0 };
+        map[key].amount += ing.amount;
+      });
+    });
+    return Object.values(map).sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  }, [weekPlan, recipes]);
+
+  function setDay(dayIdx, recipeId) {
+    setWeekPlan((prev) => ({ ...prev, [dayIdx]: recipeId || null }));
+  }
+
+  function deleteRecipe(id) {
+    setRecipes((prev) => prev.filter((r) => r.id !== id));
+    setWeekPlan((prev) => {
+      const next = { ...prev };
+      Object.keys(next).forEach((k) => { if (next[k] === id) next[k] = null; });
+      return next;
+    });
+    if (openRecipeId === id) setOpenRecipeId(null);
+  }
+
+  function addRecipe(newRecipe) {
+    setRecipes((prev) => [...prev, newRecipe]);
+    setShowAdd(false);
+  }
+
+  function toggleChecked(key) {
+    setChecked((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
+  function resetChecked() {
+    setChecked({});
+  }
+
+  return (
+    <div className="hc-app" style={{ minHeight: 600 }}>
+      <style>{STYLE}</style>
+
+      <header className="hc-tabbar px-4 pt-4 pb-0">
+        <div className="flex items-center gap-2 mb-3 px-1">
+          <ChefHat size={22} color="#D9A62E" />
+          <h1 className="hc-display text-white text-lg" style={{ letterSpacing: "0.02em" }}>
+            ホットクック献立プランナー
+          </h1>
+        </div>
+        <nav className="flex gap-1">
+          <button
+            className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "recipes" ? "active" : ""}`}
+            onClick={() => setTab("recipes")}
+          >
+            <ChefHat size={15} /> レシピ
+          </button>
+          <button
+            className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "plan" ? "active" : ""}`}
+            onClick={() => setTab("plan")}
+          >
+            <Calendar size={15} /> 今週の献立
+          </button>
+          <button
+            className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "shopping" ? "active" : ""}`}
+            onClick={() => setTab("shopping")}
+          >
+            <ShoppingCart size={15} /> 買い物リスト
+          </button>
+          <button
+            className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "import" ? "active" : ""}`}
+            onClick={() => setTab("import")}
+          >
+            <Link2 size={15} /> URLから追加
+          </button>
+        </nav>
+      </header>
+
+      <main className="p-4">
+        {error && (
+          <div className="mb-3 text-xs px-3 py-2 rounded" style={{ background: "#F6E4DC", color: "var(--persimmon)" }}>
+            {error}
+          </div>
+        )}
+
+        {tab === "recipes" && !openRecipe && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm" style={{ color: "var(--ink-soft)" }}>タップして材料とホットクック換算を確認</p>
+              <button
+                className="hc-btn-gold text-sm px-3 py-1.5 flex items-center gap-1"
+                onClick={() => setShowAdd(true)}
+              >
+                <Plus size={15} /> レシピを追加
+              </button>
+            </div>
+            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+              {recipes.map((r) => (
+                <button
+                  key={r.id}
+                  className="hc-card text-left p-4 pt-5"
+                  onClick={() => setOpenRecipeId(r.id)}
+                >
+                  <span className="hc-chip mb-2">{r.category}</span>
+                  <h3 className="hc-display text-base mt-1 mb-1">{r.name}</h3>
+                  <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
+                    材料 {r.ingredients.length}点・{r.servings}人分
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "recipes" && openRecipe && (
+          <RecipeDetail
+            recipe={openRecipe}
+            hotcook={hotCookDetail}
+            setHotcook={setHotCookDetail}
+            onBack={() => setOpenRecipeId(null)}
+            onDelete={() => deleteRecipe(openRecipe.id)}
+          />
+        )}
+
+        {tab === "plan" && (
+          <div>
+            <p className="text-sm mb-3" style={{ color: "var(--ink-soft)" }}>
+              各曜日に作るレシピを選ぶと、下の「買い物リスト」タブに1週間分の材料がまとまります。
+            </p>
+            <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+              {DAYS.map((d, idx) => {
+                const rid = weekPlan[idx];
+                const recipe = recipes.find((r) => r.id === rid);
+                return (
+                  <div key={idx} className="hc-day-cell p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="hc-day-badge text-xs">{d}</span>
+                      <span className="text-xs" style={{ color: "var(--ink-soft)" }}>曜日</span>
+                    </div>
+                    <select
+                      className="hc-select w-full text-sm px-2 py-1.5"
+                      value={rid || ""}
+                      onChange={(e) => setDay(idx, e.target.value)}
+                    >
+                      <option value="">— 選択なし —</option>
+                      {recipes.map((r) => (
+                        <option key={r.id} value={r.id}>{r.name}</option>
+                      ))}
+                    </select>
+                    {recipe && (
+                      <p className="hc-display text-sm mt-2" style={{ color: "var(--indigo)" }}>{recipe.name}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {tab === "shopping" && (
+          <div>
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <div
+                  className={`hc-toggle ${hotCookShopping ? "on" : ""}`}
+                  onClick={() => setHotCookShopping((v) => !v)}
+                  role="switch"
+                  aria-checked={hotCookShopping}
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setHotCookShopping((v) => !v); }}
+                >
+                  <div className="hc-toggle-dot" />
+                </div>
+                <span className="text-sm">ホットクックで作る(水の量を自動調整)</span>
+              </div>
+              <button className="hc-btn-ghost text-xs px-3 py-1.5 flex items-center gap-1" onClick={resetChecked}>
+                <RotateCcw size={13} /> チェックをリセット
+              </button>
+            </div>
+
+            {shoppingList.length === 0 ? (
+              <div className="hc-card p-6 text-center" style={{ color: "var(--ink-soft)" }}>
+                <p className="text-sm">「今週の献立」タブでレシピを選ぶと、ここに買い物リストが表示されます。</p>
+              </div>
+            ) : (
+              <div className="hc-receipt p-5 mb-3" style={{ maxWidth: 420 }}>
+                <p className="hc-display text-sm mb-3" style={{ color: "var(--indigo)" }}>今週の買い物メモ</p>
+                <ul>
+                  {shoppingList.map((item) => {
+                    const key = item.name + "__" + item.unit;
+                    const isChecked = !!checked[key];
+                    return (
+                      <li
+                        key={key}
+                        className="flex items-center gap-2 py-1.5"
+                        style={{ borderBottom: "1px dashed var(--line)" }}
+                      >
+                        <button
+                          onClick={() => toggleChecked(key)}
+                          className="flex items-center justify-center flex-shrink-0"
+                          style={{
+                            width: 20, height: 20, borderRadius: 5,
+                            border: `1.5px solid ${isChecked ? "var(--persimmon)" : "var(--line)"}`,
+                            background: isChecked ? "var(--persimmon)" : "transparent",
+                          }}
+                          aria-label={`${item.name}をチェック`}
+                        >
+                          {isChecked && <Check size={13} color="#fff" />}
+                        </button>
+                        <span
+                          className="text-sm flex-1"
+                          style={{ textDecoration: isChecked ? "line-through" : "none", color: isChecked ? "var(--ink-soft)" : "var(--ink)" }}
+                        >
+                          {item.name}
+                        </span>
+                        <span className="hc-mono text-sm" style={{ color: "var(--ink-soft)" }}>
+                          {fmt(item.amount)}{item.unit}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-xs mt-4 flex items-center gap-1" style={{ color: "var(--ink-soft)" }}>
+                  <Droplets size={12} /> 水・だし汁は購入不要のため除外しています
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+        {tab === "import" && <ImportTab onAddManually={() => setShowAdd(true)} />}
+      </main>
+
+      {showAdd && <AddRecipeModal onClose={() => setShowAdd(false)} onSave={addRecipe} />}
+    </div>
+  );
+}
+
+function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
+  return (
+    <div>
+      <button className="text-sm mb-3 flex items-center gap-1" style={{ color: "var(--indigo)" }} onClick={onBack}>
+        ← レシピ一覧に戻る
+      </button>
+      <div className="hc-card p-5 pt-6" style={{ maxWidth: 460 }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <span className="hc-chip mb-2">{recipe.category}</span>
+            <h2 className="hc-display text-xl mt-1">{recipe.name}</h2>
+            <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>{recipe.servings}人分</p>
+          </div>
+          <button onClick={onDelete} aria-label="レシピを削除" className="p-1.5" style={{ color: "var(--ink-soft)" }}>
+            <Trash2 size={16} />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 mt-4 mb-3 p-2.5" style={{ background: "var(--surface-alt)", borderRadius: 10 }}>
+          <div
+            className={`hc-toggle ${hotcook ? "on" : ""}`}
+            onClick={() => setHotcook((v) => !v)}
+            role="switch"
+            aria-checked={hotcook}
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setHotcook((v) => !v); }}
+          >
+            <div className="hc-toggle-dot" />
+          </div>
+          <span className="text-sm font-medium">ホットクック換算で表示</span>
+        </div>
+
+        <ul>
+          {recipe.ingredients.map((ing, i) => {
+            const amt = scaledAmount(ing, hotcook, recipe);
+            const changed = hotcook && ing.isWater && amt !== ing.amount;
+            return (
+              <li key={i} className="flex items-center justify-between py-1.5" style={{ borderBottom: "1px solid var(--line)" }}>
+                <span className="text-sm flex items-center gap-1.5">
+                  {ing.isWater && <Droplets size={12} style={{ color: "var(--indigo)" }} />}
+                  {ing.name}
+                </span>
+                <span className="hc-mono text-sm" style={{ color: changed ? "var(--persimmon)" : "var(--ink)" }}>
+                  {fmt(amt)}{ing.unit}
+                  {changed && <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>(通常{fmt(ing.amount)}{ing.unit})</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        {hotcook && (
+          <div className="mt-4 p-3 flex gap-2" style={{ background: "#FBF3E7", borderRadius: 10 }}>
+            <Info size={15} style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }} />
+            <p className="text-xs" style={{ color: "var(--ink)" }}>{recipe.hotCookTip}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const UNIT_OPTIONS = ["g", "kg", "ml", "個", "本", "枚", "大さじ", "小さじ", "かけ", "箱", "袋"];
+
+function ImportTab({ onAddManually }) {
+  return (
+    <div className="hc-card p-6" style={{ maxWidth: 480 }}>
+      <div className="flex items-center gap-2 mb-2">
+        <Sparkles size={18} style={{ color: "var(--gold)" }} />
+        <p className="hc-display text-base" style={{ color: "var(--indigo)" }}>URLからの自動取り込みは近日対応予定です</p>
+      </div>
+      <p className="text-sm mb-4" style={{ color: "var(--ink-soft)" }}>
+        レシピサイトのURLを貼るだけで材料を自動で取り込む機能を準備中です。それまでは「レシピを追加」から、材料を手入力で登録してください。
+      </p>
+      <button className="hc-btn-gold text-sm px-4 py-2 flex items-center gap-1.5" onClick={onAddManually}>
+        <Plus size={15} /> レシピを手入力で追加
+      </button>
+    </div>
+  );
+}
+
+function AddRecipeModal({ onClose, onSave }) {
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("煮物");
+  const [servings, setServings] = useState(4);
+  const [ratio, setRatio] = useState(0.5);
+  const [tip, setTip] = useState("");
+  const [ingredients, setIngredients] = useState([{ name: "", amount: "", unit: "g", isWater: false }]);
+
+  function updateIng(i, field, value) {
+    setIngredients((prev) => prev.map((ing, idx) => (idx === i ? { ...ing, [field]: value } : ing)));
+  }
+  function addRow() {
+    setIngredients((prev) => [...prev, { name: "", amount: "", unit: "g", isWater: false }]);
+  }
+  function removeRow(i) {
+    setIngredients((prev) => prev.filter((_, idx) => idx !== i));
+  }
+  function handleSave() {
+    if (!name.trim()) return;
+    const cleaned = ingredients
+      .filter((ing) => ing.name.trim())
+      .map((ing) => ({ ...ing, amount: parseFloat(ing.amount) || 0 }));
+    onSave({
+      id: "r" + Date.now(),
+      name: name.trim(),
+      category,
+      servings: parseInt(servings) || 4,
+      hotCookRatio: parseFloat(ratio) || 0.5,
+      hotCookTip: tip.trim() || "様子を見ながら水の量を調整してください。",
+      ingredients: cleaned,
+    });
+  }
+
+  return (
+    <div
+      className="fixed inset-0 flex items-center justify-center p-4"
+      style={{ background: "rgba(38,36,32,0.5)", zIndex: 50 }}
+      onClick={onClose}
+    >
+      <div
+        className="hc-card p-5 pt-6 w-full overflow-y-auto"
+        style={{ maxWidth: 480, maxHeight: "85vh" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="hc-display text-lg">新しいレシピ</h3>
+          <button onClick={onClose} style={{ color: "var(--ink-soft)" }}><X size={18} /></button>
+        </div>
+
+        <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>レシピ名</label>
+        <input className="hc-input w-full text-sm px-3 py-2 mb-3" value={name} onChange={(e) => setName(e.target.value)} placeholder="例: 鶏の照り焼き" />
+
+        <div className="flex gap-2 mb-3">
+          <div className="flex-1">
+            <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>カテゴリ</label>
+            <select className="hc-select w-full text-sm px-2 py-2" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option>煮物</option><option>スープ</option><option>カレー</option><option>蒸し料理</option><option>その他</option>
+            </select>
+          </div>
+          <div style={{ width: 90 }}>
+            <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>人数</label>
+            <input type="number" className="hc-input w-full text-sm px-2 py-2" value={servings} onChange={(e) => setServings(e.target.value)} />
+          </div>
+        </div>
+
+        <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>材料</label>
+        {ingredients.map((ing, i) => (
+          <div key={i} className="flex gap-1.5 mb-1.5 items-center">
+            <input className="hc-input text-sm px-2 py-1.5 flex-1" placeholder="材料名" value={ing.name} onChange={(e) => updateIng(i, "name", e.target.value)} />
+            <input className="hc-input text-sm px-2 py-1.5" style={{ width: 64 }} placeholder="量" value={ing.amount} onChange={(e) => updateIng(i, "amount", e.target.value)} />
+            <select className="hc-select text-sm px-1 py-1.5" style={{ width: 76 }} value={ing.unit} onChange={(e) => updateIng(i, "unit", e.target.value)}>
+              {UNIT_OPTIONS.map((u) => <option key={u}>{u}</option>)}
+            </select>
+            <label className="flex items-center gap-0.5 text-xs flex-shrink-0" title="加熱用の水はチェック">
+              <input type="checkbox" checked={ing.isWater} onChange={(e) => updateIng(i, "isWater", e.target.checked)} /> 水
+            </label>
+            <button onClick={() => removeRow(i)} style={{ color: "var(--ink-soft)" }}><X size={14} /></button>
+          </div>
+        ))}
+        <button className="hc-btn-ghost text-xs px-2 py-1 mb-3 flex items-center gap-1" onClick={addRow}>
+          <Plus size={12} /> 材料を追加
+        </button>
+
+        <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>
+          ホットクックの水の割合 (「水」チェックの材料に掛ける倍率。0.5なら半分)
+        </label>
+        <input type="number" step="0.05" min="0" max="1" className="hc-input w-full text-sm px-3 py-2 mb-3" value={ratio} onChange={(e) => setRatio(e.target.value)} />
+
+        <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>ホットクックのコツ(任意)</label>
+        <textarea className="hc-input w-full text-sm px-3 py-2 mb-4" rows={2} value={tip} onChange={(e) => setTip(e.target.value)} placeholder="例: 大きめに切ると煮崩れしにくい" />
+
+        <div className="flex gap-2 justify-end">
+          <button className="hc-btn-ghost text-sm px-4 py-2" onClick={onClose}>キャンセル</button>
+          <button className="hc-btn-primary text-sm px-4 py-2" onClick={handleSave} disabled={!name.trim()}>保存する</button>
+        </div>
+      </div>
+    </div>
+  );
+}
