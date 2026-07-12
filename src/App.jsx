@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles } from "lucide-react";
+import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered } from "lucide-react";
+import { OFFICIAL_RECIPES } from "./officialRecipes";
 
 const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
 
@@ -17,6 +18,12 @@ const DEFAULT_RECIPES = [
       { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
       { name: "水", amount: 200, unit: "ml", isWater: true },
     ],
+    steps: [
+      "じゃがいもは大きめの乱切り、玉ねぎはくし切り、にんじんは乱切りにする。",
+      "内鍋に豚バラ肉、玉ねぎ、にんじんを入れ、じゃがいもを崩れないよう一番上にのせる。",
+      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
+      "加熱が終わったら全体をやさしく混ぜて完成。",
+    ],
   },
   {
     id: "r2", name: "豚汁", category: "スープ", servings: 4, hotCookRatio: 0.6,
@@ -29,6 +36,12 @@ const DEFAULT_RECIPES = [
       { name: "こんにゃく", amount: 0.5, unit: "枚", isWater: false },
       { name: "味噌", amount: 4, unit: "大さじ", isWater: false },
       { name: "だし汁", amount: 600, unit: "ml", isWater: true },
+    ],
+    steps: [
+      "大根、にんじんは薄めのいちょう切り、ごぼうはささがき、こんにゃくは小さめにちぎる。",
+      "内鍋に豚バラ肉、大根、にんじん、ごぼう、こんにゃく、だし汁を入れる。",
+      "本体にセットして「スープ」メニューで加熱する。",
+      "加熱が終わったら味噌を溶き入れて完成。",
     ],
   },
   {
@@ -43,6 +56,12 @@ const DEFAULT_RECIPES = [
       { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
       { name: "水", amount: 150, unit: "ml", isWater: true },
     ],
+    steps: [
+      "大根は面取りしたいちょう切り、鶏もも肉は一口大に切る。",
+      "内鍋に鶏肉、大根、しょうがを入れる。",
+      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
+      "加熱後、全体を混ぜて味をなじませる。",
+    ],
   },
   {
     id: "r4", name: "基本のカレー", category: "カレー", servings: 4, hotCookRatio: 0.375,
@@ -54,6 +73,11 @@ const DEFAULT_RECIPES = [
       { name: "にんじん", amount: 1, unit: "本", isWater: false },
       { name: "カレールー", amount: 1, unit: "箱", isWater: false },
       { name: "水", amount: 800, unit: "ml", isWater: true },
+    ],
+    steps: [
+      "じゃがいも・玉ねぎ・にんじんは大きめの一口大に切る。",
+      "内鍋に豚肉、じゃがいも、玉ねぎ、にんじん、水を入れ、本体にセットして「カレー」メニューで加熱する。",
+      "加熱後、いったん取り出しルーを割り入れて混ぜ、とろみがつくまでよく溶かす。",
     ],
   },
   {
@@ -67,6 +91,12 @@ const DEFAULT_RECIPES = [
       { name: "玉ねぎ", amount: 1, unit: "個", isWater: false },
       { name: "コンソメ", amount: 2, unit: "個", isWater: false },
       { name: "水", amount: 600, unit: "ml", isWater: true },
+    ],
+    steps: [
+      "キャベツはくし切り、じゃがいも・にんじん・玉ねぎは大きめに切る。",
+      "内鍋にソーセージ、野菜、コンソメ、水を入れる。",
+      "本体にセットして「スープ」メニューで加熱する。",
+      "加熱後、塩こしょうで味を調えて完成。",
     ],
   },
   {
@@ -83,6 +113,12 @@ const DEFAULT_RECIPES = [
       { name: "みりん", amount: 2, unit: "大さじ", isWater: false },
       { name: "砂糖", amount: 2, unit: "大さじ", isWater: false },
       { name: "水", amount: 100, unit: "ml", isWater: true },
+    ],
+    steps: [
+      "根菜は乱切りにして下から詰めると全体に火が通りやすくなります。",
+      "内鍋に鶏もも肉、れんこん、にんじん、ごぼう、こんにゃく、しいたけを入れる。",
+      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
+      "加熱後、全体を混ぜて味をなじませる。",
     ],
   },
 ];
@@ -136,6 +172,17 @@ const STYLE = `
   background: var(--surface-alt);
   color: var(--indigo-dark);
   font-weight: 600;
+}
+.hc-badge-official {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--persimmon);
+  color: #fff;
+  font-weight: 700;
 }
 .hc-btn-primary {
   background: var(--indigo);
@@ -256,8 +303,16 @@ function fmt(n) {
   return Number.isInteger(n) ? n : Math.round(n * 10) / 10;
 }
 
+function initialRecipes() {
+  const stored = loadFromStorage("hc-recipes", null);
+  const base = stored || DEFAULT_RECIPES;
+  const knownIds = new Set(base.map((r) => r.id));
+  const missingOfficial = OFFICIAL_RECIPES.filter((r) => !knownIds.has(r.id));
+  return [...base, ...missingOfficial];
+}
+
 export default function App() {
-  const [recipes, setRecipes] = useState(() => loadFromStorage("hc-recipes", DEFAULT_RECIPES));
+  const [recipes, setRecipes] = useState(initialRecipes);
   const [weekPlan, setWeekPlan] = useState(() => loadFromStorage("hc-weekplan", {}));
   const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
   const [tab, setTab] = useState("recipes");
@@ -402,7 +457,10 @@ export default function App() {
                   className="hc-card text-left p-4 pt-5"
                   onClick={() => setOpenRecipeId(r.id)}
                 >
-                  <span className="hc-chip mb-2">{r.category}</span>
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <span className="hc-chip">{r.category}</span>
+                    {r.isOfficial && <OfficialBadge />}
+                  </div>
                   <h3 className="hc-display text-base mt-1 mb-1">{r.name}</h3>
                   <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
                     材料 {r.ingredients.length}点・{r.servings}人分
@@ -545,7 +603,10 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
       <div className="hc-card p-5 pt-6" style={{ maxWidth: 460 }}>
         <div className="flex items-start justify-between">
           <div>
-            <span className="hc-chip mb-2">{recipe.category}</span>
+            <div className="flex items-center gap-1.5 mb-2">
+              <span className="hc-chip">{recipe.category}</span>
+              {recipe.isOfficial && <OfficialBadge />}
+            </div>
             <h2 className="hc-display text-xl mt-1">{recipe.name}</h2>
             <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>{recipe.servings}人分</p>
           </div>
@@ -568,7 +629,8 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
           <span className="text-sm font-medium">ホットクック換算で表示</span>
         </div>
 
-        <ul>
+        <h3 className="hc-display text-sm mb-2" style={{ color: "var(--indigo)" }}>材料</h3>
+        <ul className="mb-5">
           {recipe.ingredients.map((ing, i) => {
             const amt = scaledAmount(ing, hotcook, recipe);
             const changed = hotcook && ing.isWater && amt !== ing.amount;
@@ -587,6 +649,27 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
           })}
         </ul>
 
+        {recipe.steps && recipe.steps.length > 0 && (
+          <>
+            <h3 className="hc-display text-sm mb-2 flex items-center gap-1.5" style={{ color: "var(--indigo)" }}>
+              <ListOrdered size={14} /> 手順
+            </h3>
+            <ol className="mb-1">
+              {recipe.steps.map((step, i) => (
+                <li key={i} className="flex gap-2.5 py-2" style={{ borderBottom: i < recipe.steps.length - 1 ? "1px dashed var(--line)" : "none" }}>
+                  <span
+                    className="hc-mono flex-shrink-0 flex items-center justify-center"
+                    style={{ width: 22, height: 22, borderRadius: "50%", background: "var(--surface-alt)", color: "var(--indigo-dark)", fontSize: 12, fontWeight: 700 }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-sm" style={{ color: "var(--ink)" }}>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
         {hotcook && (
           <div className="mt-4 p-3 flex gap-2" style={{ background: "#FBF3E7", borderRadius: 10 }}>
             <Info size={15} style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }} />
@@ -598,7 +681,15 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
   );
 }
 
-const UNIT_OPTIONS = ["g", "kg", "ml", "個", "本", "枚", "大さじ", "小さじ", "かけ", "箱", "袋"];
+function OfficialBadge() {
+  return (
+    <span className="hc-badge-official">
+      <BadgeCheck size={11} /> 公式
+    </span>
+  );
+}
+
+const UNIT_OPTIONS = ["g", "kg", "ml", "個", "本", "枚", "大さじ", "小さじ", "かけ", "箱", "袋", "パック", "缶", "尾", "杯", "カップ", "束", "丁", "合", "適量", "少々"];
 
 function ImportTab({ onAddManually }) {
   return (
@@ -608,7 +699,7 @@ function ImportTab({ onAddManually }) {
         <p className="hc-display text-base" style={{ color: "var(--indigo)" }}>URLからの自動取り込みは近日対応予定です</p>
       </div>
       <p className="text-sm mb-4" style={{ color: "var(--ink-soft)" }}>
-        レシピサイトのURLを貼るだけで材料を自動で取り込む機能を準備中です。それまでは「レシピを追加」から、材料を手入力で登録してください。
+        レシピサイトのURLを貼るだけで材料・手順を自動で取り込む機能を準備中です。それまでは「レシピを追加」から、材料と手順を手入力で登録してください。
       </p>
       <button className="hc-btn-gold text-sm px-4 py-2 flex items-center gap-1.5" onClick={onAddManually}>
         <Plus size={15} /> レシピを手入力で追加
@@ -624,6 +715,7 @@ function AddRecipeModal({ onClose, onSave }) {
   const [ratio, setRatio] = useState(0.5);
   const [tip, setTip] = useState("");
   const [ingredients, setIngredients] = useState([{ name: "", amount: "", unit: "g", isWater: false }]);
+  const [steps, setSteps] = useState([""]);
 
   function updateIng(i, field, value) {
     setIngredients((prev) => prev.map((ing, idx) => (idx === i ? { ...ing, [field]: value } : ing)));
@@ -633,6 +725,15 @@ function AddRecipeModal({ onClose, onSave }) {
   }
   function removeRow(i) {
     setIngredients((prev) => prev.filter((_, idx) => idx !== i));
+  }
+  function updateStep(i, value) {
+    setSteps((prev) => prev.map((s, idx) => (idx === i ? value : s)));
+  }
+  function addStepRow() {
+    setSteps((prev) => [...prev, ""]);
+  }
+  function removeStepRow(i) {
+    setSteps((prev) => prev.filter((_, idx) => idx !== i));
   }
   function handleSave() {
     if (!name.trim()) return;
@@ -647,6 +748,7 @@ function AddRecipeModal({ onClose, onSave }) {
       hotCookRatio: parseFloat(ratio) || 0.5,
       hotCookTip: tip.trim() || "様子を見ながら水の量を調整してください。",
       ingredients: cleaned,
+      steps: steps.map((s) => s.trim()).filter(Boolean),
     });
   }
 
@@ -698,6 +800,24 @@ function AddRecipeModal({ onClose, onSave }) {
         ))}
         <button className="hc-btn-ghost text-xs px-2 py-1 mb-3 flex items-center gap-1" onClick={addRow}>
           <Plus size={12} /> 材料を追加
+        </button>
+
+        <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>手順(任意)</label>
+        {steps.map((step, i) => (
+          <div key={i} className="flex gap-1.5 mb-1.5 items-start">
+            <span className="hc-mono text-xs flex-shrink-0 mt-2" style={{ color: "var(--ink-soft)" }}>{i + 1}.</span>
+            <textarea
+              className="hc-input text-sm px-2 py-1.5 flex-1"
+              rows={1}
+              placeholder="手順を入力"
+              value={step}
+              onChange={(e) => updateStep(i, e.target.value)}
+            />
+            <button onClick={() => removeStepRow(i)} style={{ color: "var(--ink-soft)" }} className="mt-1.5"><X size={14} /></button>
+          </div>
+        ))}
+        <button className="hc-btn-ghost text-xs px-2 py-1 mb-3 flex items-center gap-1" onClick={addStepRow}>
+          <Plus size={12} /> 手順を追加
         </button>
 
         <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>
