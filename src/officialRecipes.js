@@ -1,6 +1,10 @@
 // COCORO KITCHEN(シャープ公式)KN-HW24E対応レシピ 上位50件のうち、内容取得できた46件。
 // 重複(あめ色玉ねぎの個数違い)は1件に統合、内容非公開の1件は除外。
 // isOfficial: true のレシピは既にホットクック向けに調整済みのため hotCookRatio は 1(換算なし)。
+// servingsLabel: サイト上の分量表記(1人分・1尾分・できあがり量など)をそのまま示すための表示用ラベル。
+//   未指定の場合は `${servings}人分` として表示される。
+// menuPath: 本体でこのレシピを呼び出す操作手順。
+// scalable: [1人分]表記のもっとクック専用レシピのみ true。3人分・4人分ボタンでの倍量表示に対応。
 
 // レシピIDの "off-" プレフィックスを外すと、COCORO KITCHENのレシピコードになる。
 export function officialRecipeUrl(id) {
@@ -10,8 +14,9 @@ export function officialRecipeUrl(id) {
 
 export const OFFICIAL_RECIPES = [
   {
-    id: "off-R100000000036", name: "きんぴら(もっとクック専用)", category: "煮物", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000036", name: "きんぴら(もっとクック専用)", category: "煮物", servings: 1, hotCookRatio: 1, isOfficial: true, scalable: true,
     hotCookTip: "もっとクック(別売まぜ技ユニット)専用のレシピです。ごぼうは水にさらしてアクを抜いてから加熱します。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → [1人分]きんぴら(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "ごぼう", amount: 50, unit: "g", isWater: false },
       { name: "にんじん(細切り)", amount: 25, unit: "g", isWater: false },
@@ -29,8 +34,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R100000000034", name: "ナポリタン風パスタ(もっとクック専用)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000034", name: "ナポリタン風パスタ(もっとクック専用)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true, scalable: true,
     hotCookTip: "もっとクック(別売まぜ技ユニット)専用。玉ねぎの上にスパゲティを重ねてから他の材料を入れます。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → [1人分]ナポリタン風パスタ(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "玉ねぎ(薄切り)", amount: 50, unit: "g", isWater: false },
       { name: "スパゲティ(7分ゆで・太さ1.6mm)", amount: 60, unit: "g", isWater: false },
@@ -48,8 +54,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R100000000035", name: "ひじきの煮物(もっとクック専用)", category: "煮物", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000035", name: "ひじきの煮物(もっとクック専用)", category: "煮物", servings: 1, hotCookRatio: 1, isOfficial: true, scalable: true,
     hotCookTip: "もっとクック(別売まぜ技ユニット)専用。ひじきは20分ほど水でもどしてから使います。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → [1人分]ひじきの煮物(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "ひじき(乾燥)", amount: 8, unit: "g", isWater: false },
       { name: "にんじん", amount: 10, unit: "g", isWater: false },
@@ -70,8 +77,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R100000000037", name: "ピーマンのじゃこあえ(もっとクック専用)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000037", name: "ピーマンのじゃこあえ(もっとクック専用)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true, scalable: true,
     hotCookTip: "もっとクック(別売まぜ技ユニット)専用。全材料を入れるだけの簡単副菜です。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → [1人分]ピーマンのじゃこあえ(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "ピーマン(細切り)", amount: 90, unit: "g", isWater: false },
       { name: "ちりめんじゃこ", amount: 10, unit: "g", isWater: false },
@@ -84,8 +92,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4019", name: "アクアパッツァ", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4019", name: "アクアパッツァ", category: "その他", servings: 1, servingsLabel: "1尾分", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "クッキングシートを敷いて魚をのせ、そのまま調理するとくずれにくく仕上がります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.019(アクアパッツァ) → 調理を開始する → スタート",
     ingredients: [
       { name: "れんこだい", amount: 1, unit: "尾", isWater: false },
       { name: "塩", amount: 1, unit: "適量", isWater: false },
@@ -107,6 +116,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4204", name: "あさりの蒸し煮", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "まぜ技ユニットを使う簡単レシピ。加熱後はさっと混ぜるだけです。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.204(あさりの蒸し煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "あさり(砂出し済み)", amount: 400, unit: "g", isWater: false },
       { name: "キャベツ(ざく切り)", amount: 300, unit: "g", isWater: false },
@@ -124,6 +134,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4352", name: "「味ぽん」魯肉飯", category: "その他", servings: 2, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ミツカン味ぽんとのコラボレシピ。豚肉と調味液を入れるだけで具が完成します。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.352(「味ぽん」魯肉飯) → 調理を開始する → スタート",
     ingredients: [
       { name: "豚バラかたまり肉", amount: 200, unit: "g", isWater: false },
       { name: "味ぽん", amount: 0.5, unit: "カップ", isWater: false },
@@ -141,8 +152,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4084", name: "アスパラガス(ゆで)", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4084", name: "アスパラガス(ゆで)", category: "蒸し料理", servings: 4, servingsLabel: "目安量(100〜400g)", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後は余熱で火が通りやすいので、すぐに取り出してください。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.084(アスパラガス) → 調理を開始する → スタート",
     ingredients: [
       { name: "アスパラガス(4等分)", amount: 300, unit: "g", isWater: false },
       { name: "水", amount: 1, unit: "大さじ", isWater: true },
@@ -154,8 +166,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4106", name: "あずきの甘酒", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4106", name: "あずきの甘酒", category: "その他", servings: 1, servingsLabel: "できあがり量 約480g", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "発酵メニューのため、内鍋・内ぶた・まぜ技ユニットは事前に消毒してから使います。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.122(つぶあん)であずきを炊いたあと、No.106(あずきの甘酒) → 調理を開始する → スタート",
     ingredients: [
       { name: "あずき(乾燥)", amount: 60, unit: "g", isWater: false },
       { name: "水(あずき用)", amount: 280, unit: "ml", isWater: true },
@@ -171,6 +184,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4407", name: "アップルフィリング", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "りんごは5mm厚さの薄切りにすると、加熱時間内でやわらかく仕上がります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.407(アップルフィリング) → 調理を開始する → スタート",
     ingredients: [
       { name: "りんご", amount: 600, unit: "g", isWater: false },
       { name: "レーズン", amount: 30, unit: "g", isWater: false },
@@ -188,6 +202,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4355", name: "厚切り大根と鶏手羽元のさっぱり煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ミツカン味ぽんとのコラボレシピ。加熱後は手羽元全体に煮汁をよくからめます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.355(厚切り大根と鶏手羽元のさっぱり煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "鶏手羽元", amount: 8, unit: "本", isWater: false },
       { name: "大根", amount: 300, unit: "g", isWater: false },
@@ -205,8 +220,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4107", name: "甘酒", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4107", name: "甘酒", category: "その他", servings: 1, servingsLabel: "できあがり量 約450g", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "発酵メニューのため、内鍋・内ぶた・まぜ技ユニットは事前に消毒してから使います。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.107(甘酒) → 調理を開始する → スタート",
     ingredients: [
       { name: "ごはん", amount: 150, unit: "g", isWater: false },
       { name: "水", amount: 200, unit: "ml", isWater: true },
@@ -220,6 +236,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4450", name: "甘酒チーズダッカルビ鍋", category: "スープ", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "森永製菓とのコラボレシピ。加熱後にとろけるチーズとごま油をかけて仕上げます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.450(甘酒チーズダッカルビ鍋) → 調理を開始する → スタート",
     ingredients: [
       { name: "鶏もも肉", amount: 300, unit: "g", isWater: false },
       { name: "トッポギ(韓国棒状餅)", amount: 150, unit: "g", isWater: false },
@@ -247,6 +264,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4354", name: "甘酒豚角煮肉じゃが", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "森永製菓とのコラボレシピ。甘酒の発酵パワーで豚バラブロックがやわらかく仕上がります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.354(甘酒豚角煮肉じゃが) → 調理を開始する → スタート",
     ingredients: [
       { name: "じゃがいも(乱切り)", amount: 450, unit: "g", isWater: false },
       { name: "にんじん(乱切り)", amount: 100, unit: "g", isWater: false },
@@ -262,8 +280,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R100000000015", name: "あめ色玉ねぎ(もっとクック専用)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000015", name: "あめ色玉ねぎ(もっとクック専用)", category: "その他", servings: 1, servingsLabel: "玉ねぎ1個分", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "1〜4個まで分量を比例して増やせます(玉ねぎ1個につきサラダ油大さじ1が目安)。焦げそうなら少量の水を足します。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → あめ色玉ねぎ(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "サラダ油", amount: 1, unit: "大さじ", isWater: false },
       { name: "玉ねぎ(薄切り)", amount: 200, unit: "g", isWater: false },
@@ -275,8 +294,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R100000000020", name: "あめ色玉ねぎのステーキソース(もっとクック専用)", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R100000000020", name: "あめ色玉ねぎのステーキソース(もっとクック専用)", category: "その他", servings: 4, servingsLabel: "できあがり量 約270g", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ステーキやローストビーフ、サラダにかけて使える万能ソースです。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → あめ色玉ねぎのステーキソース(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "サラダ油", amount: 1.5, unit: "大さじ", isWater: false },
       { name: "玉ねぎ(薄切り)", amount: 400, unit: "g", isWater: false },
@@ -292,6 +312,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R100000000040", name: "アルゴビマサラ(もっとクック専用)", category: "カレー", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "南インド料理専門店の総料理長考案レシピ。カレーの副菜としてもメインとしても使えます。",
+    menuPath: "メニューを選ぶ → カテゴリーで探す → オプションメニュー → 別売アクセサリー → 別売アクセサリーメニュー → アルゴビマサラ(もっとクック専用) → 調理を開始する → スタート",
     ingredients: [
       { name: "じゃがいも(ひと口大)", amount: 150, unit: "g", isWater: false },
       { name: "カリフラワー(小房)", amount: 120, unit: "g", isWater: false },
@@ -313,8 +334,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4085", name: "いか(ゆで)", category: "蒸し料理", servings: 2, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4085", name: "いか(ゆで)", category: "蒸し料理", servings: 2, servingsLabel: "目安量(いか1〜4杯)", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後は余熱で火が通りやすいので、すぐに取り出してください。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.085(いか) → 調理を開始する → スタート",
     ingredients: [
       { name: "いか", amount: 2, unit: "杯", isWater: false },
     ],
@@ -327,6 +349,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4210", name: "いかと青菜の四川風", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後にごま油を加えて香りを立たせます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.210(いかと青菜の四川風) → 調理を開始する → スタート",
     ingredients: [
       { name: "青菜(タァーツァイまたはチンゲン菜)", amount: 300, unit: "g", isWater: false },
       { name: "ロールいか", amount: 500, unit: "g", isWater: false },
@@ -349,6 +372,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4363", name: "いかとトマトのイタリアンサラダ", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ドレッシングは乳化するまでよく混ぜてから、温かいいかとあえます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.363(いかとトマトのイタリアンサラダ) → 調理を開始する → スタート",
     ingredients: [
       { name: "いか", amount: 2, unit: "杯", isWater: false },
       { name: "玉ねぎ(薄切り)", amount: 100, unit: "g", isWater: false },
@@ -368,8 +392,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4020", name: "いかめし", category: "その他", servings: 2, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4020", name: "いかめし", category: "その他", servings: 2, servingsLabel: "2杯分", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "もち米はいかの胴の1/3程度までしか詰めないのがポイント(加熱で膨らむため)。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.020(いかめし) → 調理を開始する → スタート",
     ingredients: [
       { name: "もち米", amount: 50, unit: "g", isWater: false },
       { name: "酒(下味用)", amount: 0.33, unit: "小さじ", isWater: false },
@@ -389,8 +414,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4021", name: "一尾魚の煮つけ", category: "煮物", servings: 2, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4021", name: "一尾魚の煮つけ", category: "煮物", servings: 1, servingsLabel: "1尾分", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "魚の皮に切れ目を入れておくと、味がしみ込みやすくなります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.021(一尾魚の煮つけ) → 調理を開始する → スタート",
     ingredients: [
       { name: "好みの魚(20cm前後)", amount: 1, unit: "尾", isWater: false },
       { name: "酒", amount: 3, unit: "大さじ", isWater: false },
@@ -406,6 +432,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4211", name: "いなり煮こみ", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "あげの端に切り込みを入れて袋状にすると、具が詰めやすくなります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.211(いなり煮こみ) → 調理を開始する → スタート",
     ingredients: [
       { name: "にんじん(みじん切り)", amount: 60, unit: "g", isWater: false },
       { name: "鶏ひき肉", amount: 80, unit: "g", isWater: false },
@@ -431,6 +458,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4191", name: "いも煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "牛肉と野菜を交互に重ねて入れると、味が均一に行き渡ります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.191(いも煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "里いも", amount: 1, unit: "kg", isWater: false },
       { name: "こんにゃく", amount: 250, unit: "g", isWater: false },
@@ -451,8 +479,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4086", name: "いも・かぼちゃ(ゆで)", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4086", name: "いも・かぼちゃ(ゆで)", category: "蒸し料理", servings: 4, servingsLabel: "目安量(お好みで調整)", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後は余熱で火が通りやすいので、すぐに取り出してください。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.086(いも・かぼちゃ) → 調理を開始する → スタート",
     ingredients: [
       { name: "じゃがいも(8つ切り)", amount: 3, unit: "個", isWater: false },
       { name: "さつまいも(半月切り)", amount: 2, unit: "個", isWater: false },
@@ -468,6 +497,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4223", name: "彩り野菜と鶏肉のトマト煮", category: "煮物", servings: 2, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "カゴメとのコラボレシピ。加熱後にオリーブオイルをかけると風味が増します。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.223(彩り野菜と鶏肉のトマト煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "鶏もも肉", amount: 250, unit: "g", isWater: false },
       { name: "塩", amount: 1, unit: "少々", isWater: false },
@@ -490,6 +520,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4158", name: "彩り野菜のナポリタン", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "玉ねぎの上にスパゲティを重ねてから残りの材料を入れるのがポイントです。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.158(彩り野菜のナポリタン) → 調理を開始する → スタート",
     ingredients: [
       { name: "玉ねぎ(薄切り)", amount: 0.5, unit: "個", isWater: false },
       { name: "スパゲティ(7分ゆで・1.6mm)", amount: 240, unit: "g", isWater: false },
@@ -513,6 +544,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4022", name: "いわしの梅煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "いわしは塩をふって20分ほどおき、水気をしっかりふいてから使うと臭みが取れます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.022(いわしの梅煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "いわし", amount: 400, unit: "g", isWater: false },
       { name: "塩", amount: 1, unit: "適量", isWater: false },
@@ -533,6 +565,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4513", name: "いわしの缶詰を使って丼(ホットクック部)", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ホットクック部(公式ファンコミュニティ)投稿レシピ。汁が多い缶詰は汁を半分にして使います。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.513(いわしの缶詰を使って丼(ホットクック部)) → 調理を開始する → スタート",
     ingredients: [
       { name: "いわしの水煮缶", amount: 2, unit: "缶", isWater: false },
       { name: "卵", amount: 2, unit: "個", isWater: false },
@@ -551,6 +584,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4234", name: "いわしの甘露煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "ミツカン カンタン酢とのコラボレシピ。煮汁が茶色にならない場合は延長で5〜10分追加します。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.234(いわしの甘露煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "小さめのいわし", amount: 300, unit: "g", isWater: false },
       { name: "カンタン酢", amount: 100, unit: "ml", isWater: false },
@@ -565,6 +599,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4023", name: "いわしの骨までやわらか煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "長めの加熱時間(約2.5時間)で骨までやわらかく仕上がります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.023(いわしの骨までやわらか煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "いわし", amount: 600, unit: "g", isWater: false },
       { name: "酒", amount: 100, unit: "ml", isWater: false },
@@ -582,6 +617,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4238", name: "うすいえんどうのケークサレ", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "内鍋にオリーブオイルをぬってクッキングシートを敷くと、加熱後にきれいに取り出せます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.238(うすいえんどうのケークサレ) → 調理を開始する → スタート",
     ingredients: [
       { name: "うすいえんどう", amount: 100, unit: "g", isWater: false },
       { name: "ベーコン", amount: 80, unit: "g", isWater: false },
@@ -608,6 +644,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4131", name: "卯の花", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "おから以外の食材を細かく刻んでから、全材料をよく混ぜ合わせて加熱します。",
+    menuPath: "手動で作る → 煮物を作る(まぜない) → 約20分 → 調理を開始する → スタート",
     ingredients: [
       { name: "おから", amount: 200, unit: "g", isWater: false },
       { name: "にんじん", amount: 100, unit: "g", isWater: false },
@@ -628,6 +665,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4153", name: "海の幸のホイル蒸し", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "蒸し板(別売)を使う手動メニューのレシピです。魚介はアルミホイルで包んで蒸します。",
+    menuPath: "手動で作る → 蒸す → 20〜22分 → 調理を開始する → スタート",
     ingredients: [
       { name: "白身魚", amount: 4, unit: "切れ", isWater: false },
       { name: "ほたて貝柱", amount: 4, unit: "個", isWater: false },
@@ -648,6 +686,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4216", name: "えのきとほたてのスープ", category: "スープ", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "報知音が鳴ったら水溶き片栗粉・ごま油・きゅうりを加えるタイミングです。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.216(えのきとほたて貝のスープ) → 調理を開始する → スタート",
     ingredients: [
       { name: "えのきだけ", amount: 1, unit: "袋", isWater: false },
       { name: "ほたて貝柱の缶詰(汁ごと)", amount: 1, unit: "缶", isWater: false },
@@ -667,8 +706,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4087", name: "えび(ゆで)", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4087", name: "えび(ゆで)", category: "蒸し料理", servings: 4, servingsLabel: "目安量(えび100〜500g)", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後は余熱で火が通りやすいので、すぐに取り出してください。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.087(えび) → 調理を開始する → スタート",
     ingredients: [
       { name: "えび", amount: 300, unit: "g", isWater: false },
       { name: "酒", amount: 1.5, unit: "大さじ", isWater: false },
@@ -682,6 +722,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4132", name: "えびとアスパラガスのタルタルソース", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "卵はそれぞれアルミホイルで包み、えび・アスパラガスも分けて包んでから一緒に加熱します。",
+    menuPath: "手動で作る → 無水でゆでる → 約8分 → 調理を開始する → スタート",
     ingredients: [
       { name: "卵", amount: 2, unit: "個", isWater: false },
       { name: "えび", amount: 16, unit: "尾", isWater: false },
@@ -702,6 +743,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4468", name: "海老としいたけの腸活アジアン春雨蒸し", category: "蒸し料理", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "国際薬膳学院とのコラボレシピ。春雨を内鍋にしきつめてから具をのせて加熱します。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.468(海老としいたけの腸活アジアン春雨蒸し) → 調理を開始する → スタート",
     ingredients: [
       { name: "むきえび", amount: 50, unit: "g", isWater: false },
       { name: "酒", amount: 0.5, unit: "大さじ", isWater: false },
@@ -728,6 +770,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4217", name: "えびとセロリのうま煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "えびに片栗粉をまぶしてから加熱すると、身がふっくら仕上がります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.217(えびとセロリのうま煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "えび", amount: 12, unit: "尾", isWater: false },
       { name: "片栗粉", amount: 1, unit: "大さじ", isWater: false },
@@ -749,6 +792,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4384", name: "えびと大根のとろとろ煮", category: "煮物", servings: 3, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "加熱後にえび・小松菜・水溶き片栗粉を加えて延長加熱することで、とろみとえびの食感が両立します。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.384(えびと大根のとろとろ煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "鶏ひき肉", amount: 30, unit: "g", isWater: false },
       { name: "むきえび", amount: 120, unit: "g", isWater: false },
@@ -774,8 +818,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4463", name: "えびのうま煮", category: "煮物", servings: 4, hotCookRatio: 1, isOfficial: true,
+    id: "off-R4463", name: "えびのうま煮", category: "煮物", servings: 8, servingsLabel: "8尾分", hotCookRatio: 1, isOfficial: true,
     hotCookTip: "有頭えびは殻付きのまま調理し、尾の先を斜めに切って長いひげを切っておきます。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.463(えびのうま煮) → 調理を開始する → スタート",
     ingredients: [
       { name: "有頭えび", amount: 8, unit: "尾", isWater: false },
       { name: "酒", amount: 150, unit: "ml", isWater: false },
@@ -792,6 +837,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4133", name: "えびのしょうゆ炒め", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "手動メニューの「炒める」を使う短時間レシピです。",
+    menuPath: "手動で作る → 炒める → 約1分 → 調理を開始する → スタート",
     ingredients: [
       { name: "えび", amount: 400, unit: "g", isWater: false },
       { name: "にんにく(薄切り)", amount: 2, unit: "かけ", isWater: false },
@@ -812,6 +858,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4471", name: "お家で牛丼(エバラ食品)", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "エバラ食品とのコラボレシピ。すき焼のたれ1本で味が決まります。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.471(お家で牛丼(エバラ食品)) → 調理を開始する → スタート",
     ingredients: [
       { name: "牛切り落とし肉", amount: 300, unit: "g", isWater: false },
       { name: "玉ねぎ(くし切り)", amount: 200, unit: "g", isWater: false },
@@ -828,8 +875,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4024", name: "おかゆ", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
-    hotCookTip: "全がゆ・五分がゆで水加減が異なります。米と水は正しく計量してください。",
+    id: "off-R4024", name: "おかゆ", category: "その他", servings: 1, servingsLabel: "全がゆ1合分(米150g)", hotCookRatio: 1, isOfficial: true,
+    hotCookTip: "1.5合分・五分がゆにする場合は水の量が変わります(五分がゆ1合なら水1200mL)。米と水は正しく計量してください。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.024(おかゆ) → 調理を開始する → スタート",
     ingredients: [
       { name: "米", amount: 150, unit: "g", isWater: false },
       { name: "水(全がゆの場合)", amount: 890, unit: "ml", isWater: true },
@@ -841,8 +889,9 @@ export const OFFICIAL_RECIPES = [
     ],
   },
   {
-    id: "off-R4452", name: "おかゆ(離乳食)", category: "その他", servings: 1, hotCookRatio: 1, isOfficial: true,
-    hotCookTip: "離乳食開始期は10倍がゆを裏ごしに、中期・後期には5倍がゆがおすすめです。",
+    id: "off-R4452", name: "おかゆ(離乳食)", category: "その他", servings: 1, servingsLabel: "10倍がゆの場合", hotCookRatio: 1, isOfficial: true,
+    hotCookTip: "離乳食開始期は10倍がゆを裏ごしに、中期・後期には5倍がゆ(米大さじ5・水375mL)がおすすめです。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.452(おかゆ(離乳食)) → 調理を開始する → スタート",
     ingredients: [
       { name: "米", amount: 2, unit: "大さじ", isWater: false },
       { name: "水(10倍がゆの場合)", amount: 300, unit: "ml", isWater: true },
@@ -856,6 +905,7 @@ export const OFFICIAL_RECIPES = [
   {
     id: "off-R4439", name: "オクラと玉ねぎのサブジ", category: "その他", servings: 4, hotCookRatio: 1, isOfficial: true,
     hotCookTip: "国際薬膳学院とのコラボレシピ。オクラ・クミン・コリアンダーは胃腸の働きを高めるとされる食材です。",
+    menuPath: "メニューを選ぶ → メニュー番号で探す → No.439(オクラと玉ねぎのサブジ) → 調理を開始する → スタート",
     ingredients: [
       { name: "オクラ", amount: 170, unit: "g", isWater: false },
       { name: "玉ねぎ", amount: 150, unit: "g", isWater: false },

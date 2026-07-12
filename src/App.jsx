@@ -299,6 +299,10 @@ function scaledAmount(ing, recipe) {
   return Math.round(v * 10) / 10;
 }
 
+function servingsText(recipe) {
+  return recipe.servingsLabel || `${recipe.servings}人分`;
+}
+
 function fmt(n) {
   return Number.isInteger(n) ? n : Math.round(n * 10) / 10;
 }
@@ -461,7 +465,7 @@ export default function App() {
                   </div>
                   <h3 className="hc-display text-base mt-1 mb-1">{r.name}</h3>
                   <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
-                    材料 {r.ingredients.length}点・{r.servings}人分
+                    材料 {r.ingredients.length}点・{servingsText(r)}
                   </p>
                 </button>
               ))}
@@ -579,6 +583,9 @@ export default function App() {
 
 function RecipeDetail({ recipe, onBack, onDelete }) {
   const sourceUrl = recipe.isOfficial ? officialRecipeUrl(recipe.id) : null;
+  const [multiplier, setMultiplier] = useState(1);
+  useEffect(() => setMultiplier(1), [recipe.id]);
+
   return (
     <div>
       <button className="text-sm mb-3 flex items-center gap-1" style={{ color: "var(--indigo)" }} onClick={onBack}>
@@ -592,7 +599,9 @@ function RecipeDetail({ recipe, onBack, onDelete }) {
               {recipe.isOfficial && <OfficialBadge />}
             </div>
             <h2 className="hc-display text-xl mt-1">{recipe.name}</h2>
-            <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>{recipe.servings}人分</p>
+            <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
+              {recipe.scalable ? `${multiplier}人分` : servingsText(recipe)}
+            </p>
             {sourceUrl && (
               <a
                 href={sourceUrl}
@@ -610,11 +619,25 @@ function RecipeDetail({ recipe, onBack, onDelete }) {
           </button>
         </div>
 
+        {recipe.scalable && (
+          <div className="flex items-center gap-1.5 mt-3 mb-1">
+            {[1, 3, 4].map((n) => (
+              <button
+                key={n}
+                className={n === multiplier ? "hc-btn-primary text-xs px-3 py-1.5" : "hc-btn-ghost text-xs px-3 py-1.5"}
+                onClick={() => setMultiplier(n)}
+              >
+                {n}人分
+              </button>
+            ))}
+          </div>
+        )}
+
         <h3 className="hc-display text-sm mb-2 mt-4" style={{ color: "var(--indigo)" }}>材料</h3>
         <ul className="mb-5">
           {recipe.ingredients.map((ing, i) => {
-            const amt = scaledAmount(ing, recipe);
-            const changed = ing.isWater && amt !== ing.amount;
+            const amt = scaledAmount(ing, recipe) * multiplier;
+            const changed = ing.isWater && amt !== ing.amount * multiplier;
             return (
               <li key={i} className="flex items-center justify-between py-1.5" style={{ borderBottom: "1px solid var(--line)" }}>
                 <span className="text-sm flex items-center gap-1.5">
@@ -623,7 +646,7 @@ function RecipeDetail({ recipe, onBack, onDelete }) {
                 </span>
                 <span className="hc-mono text-sm" style={{ color: changed ? "var(--persimmon)" : "var(--ink)" }}>
                   {fmt(amt)}{ing.unit}
-                  {changed && <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>(通常{fmt(ing.amount)}{ing.unit})</span>}
+                  {changed && <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>(通常{fmt(ing.amount * multiplier)}{ing.unit})</span>}
                 </span>
               </li>
             );
@@ -651,8 +674,17 @@ function RecipeDetail({ recipe, onBack, onDelete }) {
           </>
         )}
 
+        {recipe.menuPath && (
+          <div className="mt-4 p-3" style={{ background: "var(--surface-alt)", borderRadius: 10 }}>
+            <p className="text-xs font-medium mb-1 flex items-center gap-1.5" style={{ color: "var(--indigo)" }}>
+              <ChefHat size={13} /> 本体での操作
+            </p>
+            <p className="text-xs hc-mono" style={{ color: "var(--ink)", lineHeight: 1.7 }}>{recipe.menuPath}</p>
+          </div>
+        )}
+
         {recipe.hotCookTip && (
-          <div className="mt-4 p-3 flex gap-2" style={{ background: "#FBF3E7", borderRadius: 10 }}>
+          <div className="mt-3 p-3 flex gap-2" style={{ background: "#FBF3E7", borderRadius: 10 }}>
             <Info size={15} style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }} />
             <p className="text-xs" style={{ color: "var(--ink)" }}>{recipe.hotCookTip}</p>
           </div>
