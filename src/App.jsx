@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered } from "lucide-react";
+import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered, Star, Eye } from "lucide-react";
 import { OFFICIAL_RECIPES, officialRecipeUrl } from "./officialRecipes";
 
 const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
@@ -9,6 +9,20 @@ const MEALS = [
   { key: "evening", label: "晩" },
 ];
 const SERVING_OPTIONS = [1, 2, 3, 4, 5, 6];
+
+// 家に常備していて個別には買わないことが多い調味料。買い物リストでは初期状態で隠す。
+const PANTRY_STAPLES = new Set([
+  "塩", "砂糖", "きび砂糖", "しょうゆ", "醤油", "濃口しょうゆ", "薄口しょうゆ",
+  "酒", "料理酒", "みりん", "酢", "黒酢",
+  "こしょう", "黒こしょう", "ブラックペッパー", "あらびき黒こしょう",
+  "ごま油", "サラダ油", "オリーブオイル", "米油",
+  "片栗粉", "薄力粉",
+]);
+
+function isPantryStaple(name) {
+  const base = name.replace(/[(（].*/, "").trim();
+  return PANTRY_STAPLES.has(base);
+}
 
 const DEFAULT_RECIPES = [
   {
@@ -340,9 +354,11 @@ export default function App() {
   const [recipes, setRecipes] = useState(initialRecipes);
   const [weekPlan, setWeekPlan] = useState(initialWeekPlan);
   const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
+  const [favorites, setFavorites] = useState(() => loadFromStorage("hc-favorites", []));
   const [tab, setTab] = useState("recipes");
   const [openRecipeId, setOpenRecipeId] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
+  const [showPantry, setShowPantry] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -370,10 +386,22 @@ export default function App() {
       setError("保存に失敗しました");
     }
   }, [checked]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("hc-favorites", JSON.stringify(favorites));
+    } catch {
+      setError("保存に失敗しました");
+    }
+  }, [favorites]);
 
   const openRecipe = recipes.find((r) => r.id === openRecipeId) || null;
+  const favoriteRecipes = recipes.filter((r) => favorites.includes(r.id));
 
-  const shoppingList = useMemo(() => {
+  function toggleFavorite(id) {
+    setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  const { shoppingList, pantryList } = useMemo(() => {
     const map = {};
     Object.values(weekPlan).forEach((dayMeals) => {
       if (!dayMeals) return;
@@ -391,7 +419,11 @@ export default function App() {
         });
       });
     });
-    return Object.values(map).sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    const all = Object.values(map).sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    return {
+      shoppingList: all.filter((item) => !isPantryStaple(item.name)),
+      pantryList: all.filter((item) => isPantryStaple(item.name)),
+    };
   }, [weekPlan, recipes]);
 
   function setMeal(dayIdx, mealKey, recipeId, servings) {
@@ -432,6 +464,7 @@ export default function App() {
       });
       return next;
     });
+    setFavorites((prev) => prev.filter((x) => x !== id));
     if (openRecipeId === id) setOpenRecipeId(null);
   }
 
@@ -473,6 +506,12 @@ export default function App() {
             <Calendar size={15} /> 今週の献立
           </button>
           <button
+            className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "favorites" ? "active" : ""}`}
+            onClick={() => setTab("favorites")}
+          >
+            <Star size={15} /> お気に入り
+          </button>
+          <button
             className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "shopping" ? "active" : ""}`}
             onClick={() => setTab("shopping")}
           >
@@ -507,28 +546,48 @@ export default function App() {
             </div>
             <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
               {recipes.map((r) => (
-                <button
+                <RecipeCard
                   key={r.id}
-                  className="hc-card text-left p-4 pt-5"
-                  onClick={() => setOpenRecipeId(r.id)}
-                >
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <span className="hc-chip">{r.category}</span>
-                    {r.isOfficial && <OfficialBadge />}
-                  </div>
-                  <h3 className="hc-display text-base mt-1 mb-1">{r.name}</h3>
-                  <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
-                    材料 {r.ingredients.length}点・{servingsText(r)}
-                  </p>
-                </button>
+                  recipe={r}
+                  isFavorite={favorites.includes(r.id)}
+                  onOpen={() => setOpenRecipeId(r.id)}
+                  onToggleFavorite={() => toggleFavorite(r.id)}
+                />
               ))}
             </div>
           </div>
         )}
 
-        {tab === "recipes" && openRecipe && (
+        {tab === "favorites" && !openRecipe && (
+          <div>
+            <p className="text-sm mb-3" style={{ color: "var(--ink-soft)" }}>
+              星アイコンをタップしてお気に入りに追加したレシピです。
+            </p>
+            {favoriteRecipes.length === 0 ? (
+              <div className="hc-card p-6 text-center" style={{ color: "var(--ink-soft)" }}>
+                <p className="text-sm">まだお気に入りがありません。レシピの星アイコンをタップして追加できます。</p>
+              </div>
+            ) : (
+              <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+                {favoriteRecipes.map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    isFavorite={true}
+                    onOpen={() => setOpenRecipeId(r.id)}
+                    onToggleFavorite={() => toggleFavorite(r.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {(tab === "recipes" || tab === "favorites") && openRecipe && (
           <RecipeDetail
             recipe={openRecipe}
+            isFavorite={favorites.includes(openRecipe.id)}
+            onToggleFavorite={() => toggleFavorite(openRecipe.id)}
             onBack={() => setOpenRecipeId(null)}
             onDelete={() => deleteRecipe(openRecipe.id)}
             onAddToPlan={(dayIdx, mealKey, servings) => setMeal(dayIdx, mealKey, openRecipe.id, servings)}
@@ -594,51 +653,44 @@ export default function App() {
               </button>
             </div>
 
-            {shoppingList.length === 0 ? (
+            {shoppingList.length === 0 && pantryList.length === 0 ? (
               <div className="hc-card p-6 text-center" style={{ color: "var(--ink-soft)" }}>
                 <p className="text-sm">「今週の献立」タブでレシピを選ぶと、ここに買い物リストが表示されます。</p>
               </div>
             ) : (
               <div className="hc-receipt p-5 mb-3" style={{ maxWidth: 420 }}>
                 <p className="hc-display text-sm mb-3" style={{ color: "var(--indigo)" }}>今週の買い物メモ</p>
-                <ul>
-                  {shoppingList.map((item) => {
-                    const key = item.name + "__" + item.unit;
-                    const isChecked = !!checked[key];
-                    return (
-                      <li
-                        key={key}
-                        className="flex items-center gap-2 py-1.5"
-                        style={{ borderBottom: "1px dashed var(--line)" }}
-                      >
-                        <button
-                          onClick={() => toggleChecked(key)}
-                          className="flex items-center justify-center flex-shrink-0"
-                          style={{
-                            width: 20, height: 20, borderRadius: 5,
-                            border: `1.5px solid ${isChecked ? "var(--persimmon)" : "var(--line)"}`,
-                            background: isChecked ? "var(--persimmon)" : "transparent",
-                          }}
-                          aria-label={`${item.name}をチェック`}
-                        >
-                          {isChecked && <Check size={13} color="#fff" />}
-                        </button>
-                        <span
-                          className="text-sm flex-1"
-                          style={{ textDecoration: isChecked ? "line-through" : "none", color: isChecked ? "var(--ink-soft)" : "var(--ink)" }}
-                        >
-                          {item.name}
-                        </span>
-                        <span className="hc-mono text-sm" style={{ color: "var(--ink-soft)" }}>
-                          {fmt(item.amount)}{item.unit}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                {shoppingList.length === 0 ? (
+                  <p className="text-xs mb-2" style={{ color: "var(--ink-soft)" }}>選んだ献立の材料は、すべて常備調味料でまかなえそうです。</p>
+                ) : (
+                  <ul>
+                    {shoppingList.map((item) => (
+                      <ShoppingItem key={item.name + "__" + item.unit} item={item} checked={checked} onToggle={toggleChecked} />
+                    ))}
+                  </ul>
+                )}
                 <p className="text-xs mt-4 flex items-center gap-1" style={{ color: "var(--ink-soft)" }}>
                   <Droplets size={12} /> 水・だし汁は購入不要のため除外しています
                 </p>
+
+                {pantryList.length > 0 && (
+                  <div className="mt-3 pt-3" style={{ borderTop: "1px dashed var(--line)" }}>
+                    <button
+                      className="text-xs flex items-center gap-1"
+                      style={{ color: "var(--indigo)" }}
+                      onClick={() => setShowPantry((v) => !v)}
+                    >
+                      <Eye size={12} /> {showPantry ? "表示していない材料を隠す" : "表示していない材料を確認する"}
+                    </button>
+                    {showPantry && (
+                      <ul className="mt-2">
+                        {pantryList.map((item) => (
+                          <ShoppingItem key={item.name + "__" + item.unit} item={item} checked={checked} onToggle={toggleChecked} />
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -651,7 +703,66 @@ export default function App() {
   );
 }
 
-function RecipeDetail({ recipe, onBack, onDelete, onAddToPlan }) {
+function ShoppingItem({ item, checked, onToggle }) {
+  const key = item.name + "__" + item.unit;
+  const isChecked = !!checked[key];
+  return (
+    <li className="flex items-center gap-2 py-1.5" style={{ borderBottom: "1px dashed var(--line)" }}>
+      <button
+        onClick={() => onToggle(key)}
+        className="flex items-center justify-center flex-shrink-0"
+        style={{
+          width: 20, height: 20, borderRadius: 5,
+          border: `1.5px solid ${isChecked ? "var(--persimmon)" : "var(--line)"}`,
+          background: isChecked ? "var(--persimmon)" : "transparent",
+        }}
+        aria-label={`${item.name}をチェック`}
+      >
+        {isChecked && <Check size={13} color="#fff" />}
+      </button>
+      <span
+        className="text-sm flex-1"
+        style={{ textDecoration: isChecked ? "line-through" : "none", color: isChecked ? "var(--ink-soft)" : "var(--ink)" }}
+      >
+        {item.name}
+      </span>
+      <span className="hc-mono text-sm" style={{ color: "var(--ink-soft)" }}>
+        {fmt(item.amount)}{item.unit}
+      </span>
+    </li>
+  );
+}
+
+function RecipeCard({ recipe, isFavorite, onOpen, onToggleFavorite }) {
+  return (
+    <div
+      className="hc-card text-left p-4 pt-5"
+      style={{ cursor: "pointer", position: "relative" }}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onOpen(); }}
+    >
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
+        aria-label={isFavorite ? "お気に入りから外す" : "お気に入りに追加"}
+        style={{ position: "absolute", top: 12, right: 12, color: isFavorite ? "var(--gold)" : "var(--ink-soft)" }}
+      >
+        <Star size={17} fill={isFavorite ? "var(--gold)" : "none"} />
+      </button>
+      <div className="flex items-center gap-1.5 mb-2" style={{ paddingRight: 22 }}>
+        <span className="hc-chip">{recipe.category}</span>
+        {recipe.isOfficial && <OfficialBadge />}
+      </div>
+      <h3 className="hc-display text-base mt-1 mb-1" style={{ paddingRight: 22 }}>{recipe.name}</h3>
+      <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
+        材料 {recipe.ingredients.length}点・{servingsText(recipe)}
+      </p>
+    </div>
+  );
+}
+
+function RecipeDetail({ recipe, isFavorite, onToggleFavorite, onBack, onDelete, onAddToPlan }) {
   const sourceUrl = recipe.isOfficial ? officialRecipeUrl(recipe.id) : null;
   const [multiplier, setMultiplier] = useState(1);
   const [showPlanPicker, setShowPlanPicker] = useState(false);
@@ -699,9 +810,19 @@ function RecipeDetail({ recipe, onBack, onDelete, onAddToPlan }) {
               </a>
             )}
           </div>
-          <button onClick={onDelete} aria-label="レシピを削除" className="p-1.5" style={{ color: "var(--ink-soft)" }}>
-            <Trash2 size={16} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onToggleFavorite}
+              aria-label={isFavorite ? "お気に入りから外す" : "お気に入りに追加"}
+              className="p-1.5"
+              style={{ color: isFavorite ? "var(--gold)" : "var(--ink-soft)" }}
+            >
+              <Star size={18} fill={isFavorite ? "var(--gold)" : "none"} />
+            </button>
+            <button onClick={onDelete} aria-label="レシピを削除" className="p-1.5" style={{ color: "var(--ink-soft)" }}>
+              <Trash2 size={16} />
+            </button>
+          </div>
         </div>
 
         {recipe.scalable && (
