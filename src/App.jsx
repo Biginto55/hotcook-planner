@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered } from "lucide-react";
-import { OFFICIAL_RECIPES } from "./officialRecipes";
+import { OFFICIAL_RECIPES, officialRecipeUrl } from "./officialRecipes";
 
 const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
 
@@ -292,8 +292,8 @@ function loadFromStorage(key, fallback) {
   }
 }
 
-function scaledAmount(ing, hotcook, recipe) {
-  if (!hotcook || !ing.isWater) return ing.amount;
+function scaledAmount(ing, recipe) {
+  if (!ing.isWater) return ing.amount;
   const ratio = recipe?.hotCookRatio ?? 0.5;
   const v = ing.amount * ratio;
   return Math.round(v * 10) / 10;
@@ -317,8 +317,6 @@ export default function App() {
   const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
   const [tab, setTab] = useState("recipes");
   const [openRecipeId, setOpenRecipeId] = useState(null);
-  const [hotCookDetail, setHotCookDetail] = useState(true);
-  const [hotCookShopping, setHotCookShopping] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [error, setError] = useState("");
 
@@ -474,8 +472,6 @@ export default function App() {
         {tab === "recipes" && openRecipe && (
           <RecipeDetail
             recipe={openRecipe}
-            hotcook={hotCookDetail}
-            setHotcook={setHotCookDetail}
             onBack={() => setOpenRecipeId(null)}
             onDelete={() => deleteRecipe(openRecipe.id)}
           />
@@ -518,20 +514,7 @@ export default function App() {
 
         {tab === "shopping" && (
           <div>
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`hc-toggle ${hotCookShopping ? "on" : ""}`}
-                  onClick={() => setHotCookShopping((v) => !v)}
-                  role="switch"
-                  aria-checked={hotCookShopping}
-                  tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setHotCookShopping((v) => !v); }}
-                >
-                  <div className="hc-toggle-dot" />
-                </div>
-                <span className="text-sm">ホットクックで作る(水の量を自動調整)</span>
-              </div>
+            <div className="flex items-center justify-end mb-4">
               <button className="hc-btn-ghost text-xs px-3 py-1.5 flex items-center gap-1" onClick={resetChecked}>
                 <RotateCcw size={13} /> チェックをリセット
               </button>
@@ -594,7 +577,8 @@ export default function App() {
   );
 }
 
-function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
+function RecipeDetail({ recipe, onBack, onDelete }) {
+  const sourceUrl = recipe.isOfficial ? officialRecipeUrl(recipe.id) : null;
   return (
     <div>
       <button className="text-sm mb-3 flex items-center gap-1" style={{ color: "var(--indigo)" }} onClick={onBack}>
@@ -609,31 +593,28 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
             </div>
             <h2 className="hc-display text-xl mt-1">{recipe.name}</h2>
             <p className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>{recipe.servings}人分</p>
+            {sourceUrl && (
+              <a
+                href={sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs mt-1 inline-flex items-center gap-1"
+                style={{ color: "var(--indigo)" }}
+              >
+                <Link2 size={11} /> COCORO KITCHENで見る
+              </a>
+            )}
           </div>
           <button onClick={onDelete} aria-label="レシピを削除" className="p-1.5" style={{ color: "var(--ink-soft)" }}>
             <Trash2 size={16} />
           </button>
         </div>
 
-        <div className="flex items-center gap-2 mt-4 mb-3 p-2.5" style={{ background: "var(--surface-alt)", borderRadius: 10 }}>
-          <div
-            className={`hc-toggle ${hotcook ? "on" : ""}`}
-            onClick={() => setHotcook((v) => !v)}
-            role="switch"
-            aria-checked={hotcook}
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setHotcook((v) => !v); }}
-          >
-            <div className="hc-toggle-dot" />
-          </div>
-          <span className="text-sm font-medium">ホットクック換算で表示</span>
-        </div>
-
-        <h3 className="hc-display text-sm mb-2" style={{ color: "var(--indigo)" }}>材料</h3>
+        <h3 className="hc-display text-sm mb-2 mt-4" style={{ color: "var(--indigo)" }}>材料</h3>
         <ul className="mb-5">
           {recipe.ingredients.map((ing, i) => {
-            const amt = scaledAmount(ing, hotcook, recipe);
-            const changed = hotcook && ing.isWater && amt !== ing.amount;
+            const amt = scaledAmount(ing, recipe);
+            const changed = ing.isWater && amt !== ing.amount;
             return (
               <li key={i} className="flex items-center justify-between py-1.5" style={{ borderBottom: "1px solid var(--line)" }}>
                 <span className="text-sm flex items-center gap-1.5">
@@ -670,7 +651,7 @@ function RecipeDetail({ recipe, hotcook, setHotcook, onBack, onDelete }) {
           </>
         )}
 
-        {hotcook && (
+        {recipe.hotCookTip && (
           <div className="mt-4 p-3 flex gap-2" style={{ background: "#FBF3E7", borderRadius: 10 }}>
             <Info size={15} style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }} />
             <p className="text-xs" style={{ color: "var(--ink)" }}>{recipe.hotCookTip}</p>

@@ -1,6 +1,13 @@
 // COCORO KITCHEN(シャープ公式)KN-HW24E対応レシピ 上位50件のうち、内容取得できた46件。
 // 重複(あめ色玉ねぎの個数違い)は1件に統合、内容非公開の1件は除外。
 // isOfficial: true のレシピは既にホットクック向けに調整済みのため hotCookRatio は 1(換算なし)。
+
+// レシピIDの "off-" プレフィックスを外すと、COCORO KITCHENのレシピコードになる。
+export function officialRecipeUrl(id) {
+  const code = id.replace(/^off-/, "");
+  return `https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW24E/${code}`;
+}
+
 export const OFFICIAL_RECIPES = [
   {
     id: "off-R100000000036", name: "きんぴら(もっとクック専用)", category: "煮物", servings: 1, hotCookRatio: 1, isOfficial: true,
@@ -27,7 +34,7 @@ export const OFFICIAL_RECIPES = [
     ingredients: [
       { name: "玉ねぎ(薄切り)", amount: 50, unit: "g", isWater: false },
       { name: "スパゲティ(7分ゆで・太さ1.6mm)", amount: 60, unit: "g", isWater: false },
-      { name: "水", amount: 150, unit: "ml", isWater: false },
+      { name: "水", amount: 150, unit: "ml", isWater: true },
       { name: "しめじ(小房)", amount: 0.5, unit: "パック", isWater: false },
       { name: "ピーマン(細切り)", amount: 0.5, unit: "個", isWater: false },
       { name: "ウインナー(斜め切り)", amount: 2, unit: "本", isWater: false },
@@ -138,7 +145,7 @@ export const OFFICIAL_RECIPES = [
     hotCookTip: "加熱後は余熱で火が通りやすいので、すぐに取り出してください。",
     ingredients: [
       { name: "アスパラガス(4等分)", amount: 300, unit: "g", isWater: false },
-      { name: "水", amount: 1, unit: "大さじ", isWater: false },
+      { name: "水", amount: 1, unit: "大さじ", isWater: true },
     ],
     steps: [
       "まぜ技ユニットを本体にセットする。",
@@ -151,8 +158,8 @@ export const OFFICIAL_RECIPES = [
     hotCookTip: "発酵メニューのため、内鍋・内ぶた・まぜ技ユニットは事前に消毒してから使います。",
     ingredients: [
       { name: "あずき(乾燥)", amount: 60, unit: "g", isWater: false },
-      { name: "水(あずき用)", amount: 280, unit: "ml", isWater: false },
-      { name: "水(甘酒用)", amount: 200, unit: "ml", isWater: false },
+      { name: "水(あずき用)", amount: 280, unit: "ml", isWater: true },
+      { name: "水(甘酒用)", amount: 200, unit: "ml", isWater: true },
       { name: "米麹(乾燥)", amount: 100, unit: "g", isWater: false },
     ],
     steps: [
@@ -188,7 +195,7 @@ export const OFFICIAL_RECIPES = [
       { name: "万能ねぎ(小口切り)", amount: 1, unit: "適量", isWater: false },
       { name: "味ぽん", amount: 150, unit: "ml", isWater: false },
       { name: "みりん", amount: 100, unit: "ml", isWater: false },
-      { name: "水", amount: 150, unit: "ml", isWater: false },
+      { name: "水", amount: 150, unit: "ml", isWater: true },
     ],
     steps: [
       "まぜ技ユニットを本体にセットする。",
@@ -202,7 +209,7 @@ export const OFFICIAL_RECIPES = [
     hotCookTip: "発酵メニューのため、内鍋・内ぶた・まぜ技ユニットは事前に消毒してから使います。",
     ingredients: [
       { name: "ごはん", amount: 150, unit: "g", isWater: false },
-      { name: "水", amount: 200, unit: "ml", isWater: false },
+      { name: "水", amount: 200, unit: "ml", isWater: true },
       { name: "米麹(乾燥)", amount: 100, unit: "g", isWater: false },
     ],
     steps: [
@@ -450,7 +457,7 @@ export const OFFICIAL_RECIPES = [
       { name: "じゃがいも(8つ切り)", amount: 3, unit: "個", isWater: false },
       { name: "さつまいも(半月切り)", amount: 2, unit: "個", isWater: false },
       { name: "かぼちゃ(3〜4cm角)", amount: 400, unit: "g", isWater: false },
-      { name: "水", amount: 3, unit: "大さじ", isWater: false },
+      { name: "水", amount: 3, unit: "大さじ", isWater: true },
     ],
     steps: [
       "まぜ技ユニットを本体にセットする。",
@@ -491,7 +498,7 @@ export const OFFICIAL_RECIPES = [
       { name: "赤パプリカ(乱切り)", amount: 0.5, unit: "個", isWater: false },
       { name: "黄パプリカ(乱切り)", amount: 0.5, unit: "個", isWater: false },
       { name: "厚切りベーコン(短冊切り)", amount: 100, unit: "g", isWater: false },
-      { name: "水", amount: 600, unit: "ml", isWater: false },
+      { name: "水", amount: 600, unit: "ml", isWater: true },
       { name: "ケチャップ", amount: 250, unit: "g", isWater: false },
       { name: "にんにく(みじん切り)", amount: 1, unit: "小さじ", isWater: false },
       { name: "コンソメ(顆粒)", amount: 1, unit: "小さじ", isWater: false },
@@ -547,7 +554,7 @@ export const OFFICIAL_RECIPES = [
     ingredients: [
       { name: "小さめのいわし", amount: 300, unit: "g", isWater: false },
       { name: "カンタン酢", amount: 100, unit: "ml", isWater: false },
-      { name: "水", amount: 2, unit: "大さじ", isWater: false },
+      { name: "水", amount: 2, unit: "大さじ", isWater: true },
     ],
     steps: [
       "いわしはきれいに洗い、大きければ食べやすい大きさに切る。",
@@ -646,7 +653,7 @@ export const OFFICIAL_RECIPES = [
       { name: "ほたて貝柱の缶詰(汁ごと)", amount: 1, unit: "缶", isWater: false },
       { name: "きゅうり", amount: 1, unit: "本", isWater: false },
       { name: "コンソメ(顆粒)", amount: 4, unit: "小さじ", isWater: false },
-      { name: "水", amount: 3, unit: "カップ", isWater: false },
+      { name: "水", amount: 3, unit: "カップ", isWater: true },
       { name: "酒", amount: 1, unit: "大さじ", isWater: false },
       { name: "薄口しょうゆ", amount: 1, unit: "大さじ", isWater: false },
       { name: "片栗粉", amount: 1.5, unit: "大さじ", isWater: false },
@@ -680,7 +687,7 @@ export const OFFICIAL_RECIPES = [
       { name: "えび", amount: 16, unit: "尾", isWater: false },
       { name: "酒", amount: 2, unit: "大さじ", isWater: false },
       { name: "アスパラガス(4等分)", amount: 8, unit: "本", isWater: false },
-      { name: "水", amount: 3, unit: "大さじ", isWater: false },
+      { name: "水", amount: 3, unit: "大さじ", isWater: true },
       { name: "玉ねぎ(みじん切り)", amount: 80, unit: "g", isWater: false },
       { name: "マヨネーズ", amount: 80, unit: "g", isWater: false },
       { name: "塩", amount: 1, unit: "適量", isWater: false },
@@ -708,7 +715,7 @@ export const OFFICIAL_RECIPES = [
       { name: "オイスターソース", amount: 0.5, unit: "大さじ", isWater: false },
       { name: "ごま油", amount: 1, unit: "小さじ", isWater: false },
       { name: "きび砂糖", amount: 2, unit: "小さじ", isWater: false },
-      { name: "水", amount: 150, unit: "ml", isWater: false },
+      { name: "水", amount: 150, unit: "ml", isWater: true },
     ],
     steps: [
       "まぜ技ユニットを本体にセットする。",
@@ -753,9 +760,9 @@ export const OFFICIAL_RECIPES = [
       { name: "しいたけ(薄切り)", amount: 20, unit: "g", isWater: false },
       { name: "小松菜(ざく切り)", amount: 30, unit: "g", isWater: false },
       { name: "めんつゆ(3倍濃縮)", amount: 3, unit: "大さじ", isWater: false },
-      { name: "水", amount: 100, unit: "ml", isWater: false },
+      { name: "水", amount: 100, unit: "ml", isWater: true },
       { name: "片栗粉", amount: 1, unit: "大さじ", isWater: false },
-      { name: "水(水溶き用)", amount: 2, unit: "大さじ", isWater: false },
+      { name: "水(水溶き用)", amount: 2, unit: "大さじ", isWater: true },
     ],
     steps: [
       "まぜ技ユニットを本体にセットする。",
@@ -772,7 +779,7 @@ export const OFFICIAL_RECIPES = [
     ingredients: [
       { name: "有頭えび", amount: 8, unit: "尾", isWater: false },
       { name: "酒", amount: 150, unit: "ml", isWater: false },
-      { name: "水", amount: 50, unit: "ml", isWater: false },
+      { name: "水", amount: 50, unit: "ml", isWater: true },
       { name: "砂糖", amount: 20, unit: "g", isWater: false },
       { name: "薄口しょうゆ", amount: 1.33, unit: "大さじ", isWater: false },
       { name: "塩", amount: 0.67, unit: "小さじ", isWater: false },
@@ -825,7 +832,7 @@ export const OFFICIAL_RECIPES = [
     hotCookTip: "全がゆ・五分がゆで水加減が異なります。米と水は正しく計量してください。",
     ingredients: [
       { name: "米", amount: 150, unit: "g", isWater: false },
-      { name: "水(全がゆの場合)", amount: 890, unit: "ml", isWater: false },
+      { name: "水(全がゆの場合)", amount: 890, unit: "ml", isWater: true },
     ],
     steps: [
       "米を洗い、ザルに上げて水気をきる。",
@@ -838,7 +845,7 @@ export const OFFICIAL_RECIPES = [
     hotCookTip: "離乳食開始期は10倍がゆを裏ごしに、中期・後期には5倍がゆがおすすめです。",
     ingredients: [
       { name: "米", amount: 2, unit: "大さじ", isWater: false },
-      { name: "水(10倍がゆの場合)", amount: 300, unit: "ml", isWater: false },
+      { name: "水(10倍がゆの場合)", amount: 300, unit: "ml", isWater: true },
     ],
     steps: [
       "米を洗い、ザルに上げて水気をきる(無洗米は洗わない)。",
