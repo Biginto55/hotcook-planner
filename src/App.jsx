@@ -3,6 +3,12 @@ import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, Rota
 import { OFFICIAL_RECIPES, officialRecipeUrl } from "./officialRecipes";
 
 const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
+const MEALS = [
+  { key: "morning", label: "朝" },
+  { key: "noon", label: "昼" },
+  { key: "evening", label: "晩" },
+];
+const SERVING_OPTIONS = [1, 2, 3, 4, 5, 6];
 
 const DEFAULT_RECIPES = [
   {
@@ -315,9 +321,24 @@ function initialRecipes() {
   return [...base, ...missingOfficial];
 }
 
+function initialWeekPlan() {
+  const stored = loadFromStorage("hc-weekplan", {});
+  const next = {};
+  Object.entries(stored).forEach(([day, val]) => {
+    if (!val) return;
+    if (typeof val === "string") {
+      // 旧形式(曜日ごとに1レシピのみ)は「晩」に割り当てて引き継ぐ
+      next[day] = { evening: { recipeId: val, servings: null } };
+    } else {
+      next[day] = val;
+    }
+  });
+  return next;
+}
+
 export default function App() {
   const [recipes, setRecipes] = useState(initialRecipes);
-  const [weekPlan, setWeekPlan] = useState(() => loadFromStorage("hc-weekplan", {}));
+  const [weekPlan, setWeekPlan] = useState(initialWeekPlan);
   const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
   const [tab, setTab] = useState("recipes");
   const [openRecipeId, setOpenRecipeId] = useState(null);
@@ -354,29 +375,61 @@ export default function App() {
 
   const shoppingList = useMemo(() => {
     const map = {};
-    Object.values(weekPlan).forEach((id) => {
-      if (!id) return;
-      const recipe = recipes.find((r) => r.id === id);
-      if (!recipe) return;
-      recipe.ingredients.forEach((ing) => {
-        if (ing.isWater) return;
-        const key = ing.name + "__" + ing.unit;
-        if (!map[key]) map[key] = { name: ing.name, unit: ing.unit, amount: 0 };
-        map[key].amount += ing.amount;
+    Object.values(weekPlan).forEach((dayMeals) => {
+      if (!dayMeals) return;
+      Object.values(dayMeals).forEach((entry) => {
+        if (!entry || !entry.recipeId) return;
+        const recipe = recipes.find((r) => r.id === entry.recipeId);
+        if (!recipe) return;
+        const servings = entry.servings || recipe.servings;
+        const multiplier = recipe.servings ? servings / recipe.servings : 1;
+        recipe.ingredients.forEach((ing) => {
+          if (ing.isWater) return;
+          const key = ing.name + "__" + ing.unit;
+          if (!map[key]) map[key] = { name: ing.name, unit: ing.unit, amount: 0 };
+          map[key].amount += ing.amount * multiplier;
+        });
       });
     });
     return Object.values(map).sort((a, b) => a.name.localeCompare(b.name, "ja"));
   }, [weekPlan, recipes]);
 
-  function setDay(dayIdx, recipeId) {
-    setWeekPlan((prev) => ({ ...prev, [dayIdx]: recipeId || null }));
+  function setMeal(dayIdx, mealKey, recipeId, servings) {
+    setWeekPlan((prev) => {
+      const day = prev[dayIdx] || {};
+      if (!recipeId) {
+        const nextDay = { ...day };
+        delete nextDay[mealKey];
+        return { ...prev, [dayIdx]: nextDay };
+      }
+      const recipe = recipes.find((r) => r.id === recipeId);
+      return {
+        ...prev,
+        [dayIdx]: { ...day, [mealKey]: { recipeId, servings: servings ?? recipe?.servings ?? 4 } },
+      };
+    });
+  }
+
+  function setMealServings(dayIdx, mealKey, servings) {
+    setWeekPlan((prev) => {
+      const day = prev[dayIdx] || {};
+      const meal = day[mealKey];
+      if (!meal) return prev;
+      return { ...prev, [dayIdx]: { ...day, [mealKey]: { ...meal, servings } } };
+    });
   }
 
   function deleteRecipe(id) {
     setRecipes((prev) => prev.filter((r) => r.id !== id));
     setWeekPlan((prev) => {
-      const next = { ...prev };
-      Object.keys(next).forEach((k) => { if (next[k] === id) next[k] = null; });
+      const next = {};
+      Object.entries(prev).forEach(([day, meals]) => {
+        const nextMeals = {};
+        Object.entries(meals || {}).forEach(([mealKey, entry]) => {
+          if (entry && entry.recipeId !== id) nextMeals[mealKey] = entry;
+        });
+        next[day] = nextMeals;
+      });
       return next;
     });
     if (openRecipeId === id) setOpenRecipeId(null);
@@ -478,37 +531,54 @@ export default function App() {
             recipe={openRecipe}
             onBack={() => setOpenRecipeId(null)}
             onDelete={() => deleteRecipe(openRecipe.id)}
+            onAddToPlan={(dayIdx, mealKey, servings) => setMeal(dayIdx, mealKey, openRecipe.id, servings)}
           />
         )}
 
         {tab === "plan" && (
           <div>
             <p className="text-sm mb-3" style={{ color: "var(--ink-soft)" }}>
-              各曜日に作るレシピを選ぶと、下の「買い物リスト」タブに1週間分の材料がまとまります。
+              各曜日・朝昼晩ごとに作るレシピと人数を選ぶと、下の「買い物リスト」タブに1週間分の材料がまとまります。
             </p>
-            <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
               {DAYS.map((d, idx) => {
-                const rid = weekPlan[idx];
-                const recipe = recipes.find((r) => r.id === rid);
+                const dayMeals = weekPlan[idx] || {};
                 return (
                   <div key={idx} className="hc-day-cell p-3">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="hc-day-badge text-xs">{d}</span>
                       <span className="text-xs" style={{ color: "var(--ink-soft)" }}>曜日</span>
                     </div>
-                    <select
-                      className="hc-select w-full text-sm px-2 py-1.5"
-                      value={rid || ""}
-                      onChange={(e) => setDay(idx, e.target.value)}
-                    >
-                      <option value="">— 選択なし —</option>
-                      {recipes.map((r) => (
-                        <option key={r.id} value={r.id}>{r.name}</option>
-                      ))}
-                    </select>
-                    {recipe && (
-                      <p className="hc-display text-sm mt-2" style={{ color: "var(--indigo)" }}>{recipe.name}</p>
-                    )}
+                    {MEALS.map((meal) => {
+                      const entry = dayMeals[meal.key];
+                      const recipe = entry && recipes.find((r) => r.id === entry.recipeId);
+                      return (
+                        <div key={meal.key} className="mb-2">
+                          <span className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>{meal.label}</span>
+                          <select
+                            className="hc-select w-full text-sm px-2 py-1.5 mb-1"
+                            value={entry?.recipeId || ""}
+                            onChange={(e) => setMeal(idx, meal.key, e.target.value)}
+                          >
+                            <option value="">— 選択なし —</option>
+                            {recipes.map((r) => (
+                              <option key={r.id} value={r.id}>{r.name}</option>
+                            ))}
+                          </select>
+                          {recipe && (
+                            <select
+                              className="hc-select text-xs px-2 py-1"
+                              value={entry.servings || recipe.servings}
+                              onChange={(e) => setMealServings(idx, meal.key, Number(e.target.value))}
+                            >
+                              {SERVING_OPTIONS.map((n) => (
+                                <option key={n} value={n}>{n}人前</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 );
               })}
@@ -581,10 +651,25 @@ export default function App() {
   );
 }
 
-function RecipeDetail({ recipe, onBack, onDelete }) {
+function RecipeDetail({ recipe, onBack, onDelete, onAddToPlan }) {
   const sourceUrl = recipe.isOfficial ? officialRecipeUrl(recipe.id) : null;
   const [multiplier, setMultiplier] = useState(1);
-  useEffect(() => setMultiplier(1), [recipe.id]);
+  const [showPlanPicker, setShowPlanPicker] = useState(false);
+  const [planDay, setPlanDay] = useState(0);
+  const [planMeal, setPlanMeal] = useState("evening");
+  const [addedMsg, setAddedMsg] = useState("");
+  useEffect(() => {
+    setMultiplier(1);
+    setShowPlanPicker(false);
+    setAddedMsg("");
+  }, [recipe.id]);
+
+  function confirmAddToPlan() {
+    const servings = recipe.scalable ? multiplier : recipe.servings;
+    onAddToPlan(planDay, planMeal, servings);
+    setShowPlanPicker(false);
+    setAddedMsg(`${DAYS[planDay]}曜日の${MEALS.find((m) => m.key === planMeal).label}に反映しました`);
+  }
 
   return (
     <div>
@@ -688,6 +773,47 @@ function RecipeDetail({ recipe, onBack, onDelete }) {
             <Info size={15} style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }} />
             <p className="text-xs" style={{ color: "var(--ink)" }}>{recipe.hotCookTip}</p>
           </div>
+        )}
+
+        <button
+          className="hc-btn-gold text-sm px-3 py-2 mt-4 flex items-center gap-1.5"
+          onClick={() => { setShowPlanPicker((v) => !v); setAddedMsg(""); }}
+        >
+          <Calendar size={14} /> この内容を今週の献立に反映する
+        </button>
+
+        {showPlanPicker && (
+          <div className="mt-2 p-3" style={{ background: "var(--surface-alt)", borderRadius: 10 }}>
+            <div className="flex gap-2 mb-2">
+              <select
+                className="hc-select text-sm px-2 py-1.5 flex-1"
+                value={planDay}
+                onChange={(e) => setPlanDay(Number(e.target.value))}
+              >
+                {DAYS.map((d, i) => (
+                  <option key={i} value={i}>{d}曜日</option>
+                ))}
+              </select>
+              <select
+                className="hc-select text-sm px-2 py-1.5"
+                value={planMeal}
+                onChange={(e) => setPlanMeal(e.target.value)}
+              >
+                {MEALS.map((m) => (
+                  <option key={m.key} value={m.key}>{m.label}</option>
+                ))}
+              </select>
+            </div>
+            <button className="hc-btn-primary text-sm px-4 py-1.5" onClick={confirmAddToPlan}>
+              登録する
+            </button>
+          </div>
+        )}
+
+        {addedMsg && (
+          <p className="text-xs mt-2 flex items-center gap-1" style={{ color: "var(--persimmon)" }}>
+            <Check size={12} /> {addedMsg}
+          </p>
         )}
       </div>
     </div>
