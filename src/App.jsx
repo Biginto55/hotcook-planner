@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered, Star, Eye } from "lucide-react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { ChefHat, Calendar, ShoppingCart, Droplets, Plus, X, Trash2, Check, RotateCcw, Info, Link2, Sparkles, BadgeCheck, ListOrdered, Star, Eye, Search } from "lucide-react";
 import { OFFICIAL_RECIPES, officialRecipeUrl } from "./officialRecipes";
 
 const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
@@ -9,12 +9,24 @@ const MEALS = [
   { key: "evening", label: "晩" },
 ];
 const SERVING_OPTIONS = [1, 2, 3, 4, 5, 6];
+const CATEGORIES = ["煮物", "スープ", "カレー", "蒸し料理", "その他"];
+
+// 「適量」「少々」のような単位は、数量(1適量など)を表示すると不自然なので単位だけ表示する。
+const NO_AMOUNT_UNITS = new Set(["適量", "各適量", "少々", "各少々", "お好みで"]);
+// 「大さじ2」のように単位を先に書くのが自然な単位。
+const UNIT_FIRST_UNITS = new Set(["大さじ", "小さじ", "カップ"]);
+
+function amountText(amount, unit) {
+  if (NO_AMOUNT_UNITS.has(unit)) return unit;
+  if (UNIT_FIRST_UNITS.has(unit)) return `${unit}${fmt(amount)}`;
+  return `${fmt(amount)}${unit}`;
+}
 
 // 家に常備していて個別には買わないことが多い調味料。買い物リストでは初期状態で隠す。
 const PANTRY_STAPLES = new Set([
   "塩", "砂糖", "きび砂糖", "しょうゆ", "醤油", "濃口しょうゆ", "薄口しょうゆ",
   "酒", "料理酒", "みりん", "酢", "黒酢",
-  "こしょう", "黒こしょう", "ブラックペッパー", "あらびき黒こしょう",
+  "こしょう", "黒こしょう", "ブラックペッパー", "あらびき黒こしょう", "塩、こしょう",
   "ごま油", "サラダ油", "オリーブオイル", "米油",
   "片栗粉", "薄力粉",
 ]);
@@ -193,6 +205,22 @@ const STYLE = `
   color: var(--indigo-dark);
   font-weight: 600;
 }
+.hc-filter-chip {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-weight: 600;
+  transition: all .15s ease;
+}
+.hc-filter-chip:hover { background: var(--surface-alt); }
+.hc-filter-chip.active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
 .hc-badge-official {
   display: inline-flex;
   align-items: center;
@@ -331,7 +359,9 @@ function initialRecipes() {
   const stored = loadFromStorage("hc-recipes", null);
   const base = stored || DEFAULT_RECIPES;
   const knownIds = new Set(base.map((r) => r.id));
-  const missingOfficial = OFFICIAL_RECIPES.filter((r) => !knownIds.has(r.id));
+  // ユーザーが削除した公式レシピは「新着」として復活させない
+  const removed = new Set(loadFromStorage("hc-removed-official", []));
+  const missingOfficial = OFFICIAL_RECIPES.filter((r) => !knownIds.has(r.id) && !removed.has(r.id));
   return [...base, ...missingOfficial];
 }
 
@@ -360,10 +390,22 @@ export default function App() {
   const [showAdd, setShowAdd] = useState(false);
   const [showPantry, setShowPantry] = useState(false);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const listScrollRef = useRef(0);
 
   useEffect(() => {
     loadFont();
   }, []);
+
+  // 詳細を開いたら先頭から表示し、一覧に戻ったら元のスクロール位置に戻す
+  useEffect(() => {
+    if (openRecipeId) {
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo(0, listScrollRef.current);
+    }
+  }, [openRecipeId]);
 
   useEffect(() => {
     try {
@@ -397,9 +439,42 @@ export default function App() {
   const openRecipe = recipes.find((r) => r.id === openRecipeId) || null;
   const favoriteRecipes = recipes.filter((r) => favorites.includes(r.id));
 
+  function openRecipeDetail(id) {
+    listScrollRef.current = window.scrollY;
+    setOpenRecipeId(id);
+  }
+
   function toggleFavorite(id) {
     setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
+
+  // レシピ名または材料名で絞り込む
+  const visibleRecipes = useMemo(() => {
+    const q = query.trim();
+    return recipes.filter(
+      (r) =>
+        (categoryFilter === "all" || r.category === categoryFilter) &&
+        (!q || r.name.includes(q) || r.ingredients.some((ing) => ing.name.includes(q)))
+    );
+  }, [recipes, query, categoryFilter]);
+
+  // 献立タブのプルダウン用: お気に入りを先頭に、あとはカテゴリごとに五十音順で並べる
+  const planGroups = useMemo(() => {
+    const sorted = [...recipes].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    const favSet = new Set(favorites);
+    const groups = [];
+    const favGroup = sorted.filter((r) => favSet.has(r.id));
+    if (favGroup.length > 0) groups.push({ label: "★ お気に入り", recipes: favGroup });
+    const rest = sorted.filter((r) => !favSet.has(r.id));
+    const known = new Set(CATEGORIES);
+    CATEGORIES.forEach((c) => {
+      const inCategory = rest.filter((r) => r.category === c);
+      if (inCategory.length > 0) groups.push({ label: c, recipes: inCategory });
+    });
+    const others = rest.filter((r) => !known.has(r.category));
+    if (others.length > 0) groups.push({ label: "その他のカテゴリ", recipes: others });
+    return groups;
+  }, [recipes, favorites]);
 
   const { shoppingList, pantryList } = useMemo(() => {
     const map = {};
@@ -452,6 +527,19 @@ export default function App() {
   }
 
   function deleteRecipe(id) {
+    const recipe = recipes.find((r) => r.id === id);
+    if (!window.confirm(`「${recipe?.name ?? "このレシピ"}」を削除しますか？`)) return;
+    // 公式レシピは次回起動時の「新着マージ」で復活しないよう、削除済みとして記録する
+    if (id.startsWith("off-")) {
+      const removed = loadFromStorage("hc-removed-official", []);
+      if (!removed.includes(id)) {
+        try {
+          localStorage.setItem("hc-removed-official", JSON.stringify([...removed, id]));
+        } catch {
+          setError("保存に失敗しました");
+        }
+      }
+    }
     setRecipes((prev) => prev.filter((r) => r.id !== id));
     setWeekPlan((prev) => {
       const next = {};
@@ -492,7 +580,7 @@ export default function App() {
             ホットクック献立プランナー
           </h1>
         </div>
-        <nav className="flex gap-1">
+        <nav className="flex flex-wrap gap-1">
           <button
             className={`hc-tab px-4 py-2 text-sm font-medium flex items-center gap-1.5 ${tab === "recipes" ? "active" : ""}`}
             onClick={() => setTab("recipes")}
@@ -544,17 +632,56 @@ export default function App() {
                 <Plus size={15} /> レシピを追加
               </button>
             </div>
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
-              {recipes.map((r) => (
-                <RecipeCard
-                  key={r.id}
-                  recipe={r}
-                  isFavorite={favorites.includes(r.id)}
-                  onOpen={() => setOpenRecipeId(r.id)}
-                  onToggleFavorite={() => toggleFavorite(r.id)}
-                />
-              ))}
+
+            <div className="relative mb-2" style={{ maxWidth: 420 }}>
+              <Search size={15} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--ink-soft)" }} />
+              <input
+                className="hc-input w-full text-sm py-2"
+                style={{ paddingLeft: 32, paddingRight: query ? 32 : 12 }}
+                placeholder="レシピ名・材料名で検索"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              {query && (
+                <button
+                  onClick={() => setQuery("")}
+                  aria-label="検索をクリア"
+                  style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", color: "var(--ink-soft)" }}
+                >
+                  <X size={15} />
+                </button>
+              )}
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 mb-3">
+              {["all", ...CATEGORIES].map((c) => (
+                <button
+                  key={c}
+                  className={`hc-filter-chip ${categoryFilter === c ? "active" : ""}`}
+                  onClick={() => setCategoryFilter(c)}
+                >
+                  {c === "all" ? "すべて" : c}
+                </button>
+              ))}
+              <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>{visibleRecipes.length}件</span>
+            </div>
+
+            {visibleRecipes.length === 0 ? (
+              <div className="hc-card p-6 text-center" style={{ color: "var(--ink-soft)" }}>
+                <p className="text-sm">条件に合うレシピが見つかりませんでした。検索語や絞り込みを変えてみてください。</p>
+              </div>
+            ) : (
+              <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+                {visibleRecipes.map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    isFavorite={favorites.includes(r.id)}
+                    onOpen={() => openRecipeDetail(r.id)}
+                    onToggleFavorite={() => toggleFavorite(r.id)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -574,7 +701,7 @@ export default function App() {
                     key={r.id}
                     recipe={r}
                     isFavorite={true}
-                    onOpen={() => setOpenRecipeId(r.id)}
+                    onOpen={() => openRecipeDetail(r.id)}
                     onToggleFavorite={() => toggleFavorite(r.id)}
                   />
                 ))}
@@ -620,8 +747,12 @@ export default function App() {
                             onChange={(e) => setMeal(idx, meal.key, e.target.value)}
                           >
                             <option value="">— 選択なし —</option>
-                            {recipes.map((r) => (
-                              <option key={r.id} value={r.id}>{r.name}</option>
+                            {planGroups.map((group) => (
+                              <optgroup key={group.label} label={group.label}>
+                                {group.recipes.map((r) => (
+                                  <option key={r.id} value={r.id}>{r.name}</option>
+                                ))}
+                              </optgroup>
                             ))}
                           </select>
                           {recipe && (
@@ -727,7 +858,7 @@ function ShoppingItem({ item, checked, onToggle }) {
         {item.name}
       </span>
       <span className="hc-mono text-sm" style={{ color: "var(--ink-soft)" }}>
-        {fmt(item.amount)}{item.unit}
+        {amountText(item.amount, item.unit)}
       </span>
     </li>
   );
@@ -741,7 +872,7 @@ function RecipeCard({ recipe, isFavorite, onOpen, onToggleFavorite }) {
       role="button"
       tabIndex={0}
       onClick={onOpen}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onOpen(); }}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
     >
       <button
         onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
@@ -851,8 +982,8 @@ function RecipeDetail({ recipe, isFavorite, onToggleFavorite, onBack, onDelete, 
                   {ing.name}
                 </span>
                 <span className="hc-mono text-sm" style={{ color: changed ? "var(--persimmon)" : "var(--ink)" }}>
-                  {fmt(amt)}{ing.unit}
-                  {changed && <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>(通常{fmt(ing.amount * multiplier)}{ing.unit})</span>}
+                  {amountText(amt, ing.unit)}
+                  {changed && <span className="text-xs ml-1" style={{ color: "var(--ink-soft)" }}>(通常{amountText(ing.amount * multiplier, ing.unit)})</span>}
                 </span>
               </li>
             );
@@ -1035,7 +1166,7 @@ function AddRecipeModal({ onClose, onSave }) {
           <div className="flex-1">
             <label className="text-xs font-medium block mb-1" style={{ color: "var(--ink-soft)" }}>カテゴリ</label>
             <select className="hc-select w-full text-sm px-2 py-2" value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option>煮物</option><option>スープ</option><option>カレー</option><option>蒸し料理</option><option>その他</option>
+              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div style={{ width: 90 }}>
