@@ -36,124 +36,11 @@ function isPantryStaple(name) {
   return PANTRY_STAPLES.has(base);
 }
 
-const DEFAULT_RECIPES = [
-  {
-    id: "r1", name: "肉じゃが", category: "煮物", servings: 4, hotCookRatio: 0.4,
-    hotCookTip: "野菜は大きめの乱切りに。崩れやすいじゃがいもは一番上にのせると煮崩れしにくくなります。",
-    ingredients: [
-      { name: "豚バラ薄切り肉", amount: 200, unit: "g", isWater: false },
-      { name: "じゃがいも", amount: 3, unit: "個", isWater: false },
-      { name: "玉ねぎ", amount: 1, unit: "個", isWater: false },
-      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
-      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
-      { name: "みりん", amount: 2, unit: "大さじ", isWater: false },
-      { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
-      { name: "水", amount: 200, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "じゃがいもは大きめの乱切り、玉ねぎはくし切り、にんじんは乱切りにする。",
-      "内鍋に豚バラ肉、玉ねぎ、にんじんを入れ、じゃがいもを崩れないよう一番上にのせる。",
-      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
-      "加熱が終わったら全体をやさしく混ぜて完成。",
-    ],
-  },
-  {
-    id: "r2", name: "豚汁", category: "スープ", servings: 4, hotCookRatio: 0.6,
-    hotCookTip: "具材とだし汁を入れて煮物モードで加熱。仕上げに味噌を溶き入れてください。",
-    ingredients: [
-      { name: "豚バラ薄切り肉", amount: 150, unit: "g", isWater: false },
-      { name: "大根", amount: 200, unit: "g", isWater: false },
-      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
-      { name: "ごぼう", amount: 0.5, unit: "本", isWater: false },
-      { name: "こんにゃく", amount: 0.5, unit: "枚", isWater: false },
-      { name: "味噌", amount: 4, unit: "大さじ", isWater: false },
-      { name: "だし汁", amount: 600, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "大根、にんじんは薄めのいちょう切り、ごぼうはささがき、こんにゃくは小さめにちぎる。",
-      "内鍋に豚バラ肉、大根、にんじん、ごぼう、こんにゃく、だし汁を入れる。",
-      "本体にセットして「スープ」メニューで加熱する。",
-      "加熱が終わったら味噌を溶き入れて完成。",
-    ],
-  },
-  {
-    id: "r3", name: "鶏肉と大根の煮物", category: "煮物", servings: 4, hotCookRatio: 0.3,
-    hotCookTip: "大根は面取りすると味がしみやすくなります。水は控えめでも大根から水分が出ます。",
-    ingredients: [
-      { name: "鶏もも肉", amount: 300, unit: "g", isWater: false },
-      { name: "大根", amount: 400, unit: "g", isWater: false },
-      { name: "しょうが", amount: 1, unit: "かけ", isWater: false },
-      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
-      { name: "みりん", amount: 3, unit: "大さじ", isWater: false },
-      { name: "砂糖", amount: 1, unit: "大さじ", isWater: false },
-      { name: "水", amount: 150, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "大根は面取りしたいちょう切り、鶏もも肉は一口大に切る。",
-      "内鍋に鶏肉、大根、しょうがを入れる。",
-      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
-      "加熱後、全体を混ぜて味をなじませる。",
-    ],
-  },
-  {
-    id: "r4", name: "基本のカレー", category: "カレー", servings: 4, hotCookRatio: 0.375,
-    hotCookTip: "具材の水分で十分とろみが出ます。ルーは加熱終了後、混ぜながら溶かし入れてください。",
-    ingredients: [
-      { name: "豚肉(カレー用)", amount: 300, unit: "g", isWater: false },
-      { name: "じゃがいも", amount: 2, unit: "個", isWater: false },
-      { name: "玉ねぎ", amount: 2, unit: "個", isWater: false },
-      { name: "にんじん", amount: 1, unit: "本", isWater: false },
-      { name: "カレールー", amount: 1, unit: "箱", isWater: false },
-      { name: "水", amount: 800, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "じゃがいも・玉ねぎ・にんじんは大きめの一口大に切る。",
-      "内鍋に豚肉、じゃがいも、玉ねぎ、にんじん、水を入れ、本体にセットして「カレー」メニューで加熱する。",
-      "加熱後、いったん取り出しルーを割り入れて混ぜ、とろみがつくまでよく溶かす。",
-    ],
-  },
-  {
-    id: "r5", name: "ポトフ", category: "スープ", servings: 4, hotCookRatio: 0.5,
-    hotCookTip: "野菜は皮ごと大きめに切ると煮崩れしにくく、栄養も逃げにくいです。",
-    ingredients: [
-      { name: "ソーセージ", amount: 8, unit: "本", isWater: false },
-      { name: "キャベツ", amount: 0.5, unit: "個", isWater: false },
-      { name: "じゃがいも", amount: 3, unit: "個", isWater: false },
-      { name: "にんじん", amount: 1, unit: "本", isWater: false },
-      { name: "玉ねぎ", amount: 1, unit: "個", isWater: false },
-      { name: "コンソメ", amount: 2, unit: "個", isWater: false },
-      { name: "水", amount: 600, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "キャベツはくし切り、じゃがいも・にんじん・玉ねぎは大きめに切る。",
-      "内鍋にソーセージ、野菜、コンソメ、水を入れる。",
-      "本体にセットして「スープ」メニューで加熱する。",
-      "加熱後、塩こしょうで味を調えて完成。",
-    ],
-  },
-  {
-    id: "r6", name: "筑前煮", category: "煮物", servings: 4, hotCookRatio: 0.5,
-    hotCookTip: "根菜は乱切りにして下から詰めると全体に火が通りやすくなります。",
-    ingredients: [
-      { name: "鶏もも肉", amount: 250, unit: "g", isWater: false },
-      { name: "れんこん", amount: 150, unit: "g", isWater: false },
-      { name: "にんじん", amount: 0.5, unit: "本", isWater: false },
-      { name: "ごぼう", amount: 0.5, unit: "本", isWater: false },
-      { name: "こんにゃく", amount: 1, unit: "枚", isWater: false },
-      { name: "しいたけ", amount: 4, unit: "枚", isWater: false },
-      { name: "醤油", amount: 3, unit: "大さじ", isWater: false },
-      { name: "みりん", amount: 2, unit: "大さじ", isWater: false },
-      { name: "砂糖", amount: 2, unit: "大さじ", isWater: false },
-      { name: "水", amount: 100, unit: "ml", isWater: true },
-    ],
-    steps: [
-      "根菜は乱切りにして下から詰めると全体に火が通りやすくなります。",
-      "内鍋に鶏もも肉、れんこん、にんじん、ごぼう、こんにゃく、しいたけを入れる。",
-      "醤油・みりん・砂糖・水を加え、本体にセットして「煮物」メニューで加熱する。",
-      "加熱後、全体を混ぜて味をなじませる。",
-    ],
-  },
-];
+// 開発初期のサンプルレシピ(公式レシピではない)のID。既存端末に残っていても起動時に取り除く。
+const SEED_RECIPE_IDS = new Set(["r1", "r2", "r3", "r4", "r5", "r6"]);
+
+// 最初から公式レシピの「肉じゃが」「豚汁」「鶏と大根の煮物」をお気に入りにしておく(初回のみ)。
+const DEFAULT_FAVORITE_IDS = ["off-R4001", "off-R4334", "off-R4056"];
 
 const STYLE = `
 .hc-app {
@@ -357,12 +244,27 @@ function fmt(n) {
 
 function initialRecipes() {
   const stored = loadFromStorage("hc-recipes", null);
-  const base = stored || DEFAULT_RECIPES;
+  // 開発初期のサンプルレシピは既存端末のデータに残っていても取り除く
+  const base = (stored || []).filter((r) => !SEED_RECIPE_IDS.has(r.id));
   const knownIds = new Set(base.map((r) => r.id));
   // ユーザーが削除した公式レシピは「新着」として復活させない
   const removed = new Set(loadFromStorage("hc-removed-official", []));
   const missingOfficial = OFFICIAL_RECIPES.filter((r) => !knownIds.has(r.id) && !removed.has(r.id));
   return [...base, ...missingOfficial];
+}
+
+function initialFavorites() {
+  const stored = loadFromStorage("hc-favorites", null);
+  const seeded = loadFromStorage("hc-favorites-seeded", false);
+  if (seeded) return stored || [];
+  // 初回のみ、定番の公式レシピをお気に入りに追加しておく(以降はユーザーの操作を優先)
+  const merged = new Set([...(stored || []), ...DEFAULT_FAVORITE_IDS]);
+  try {
+    localStorage.setItem("hc-favorites-seeded", "true");
+  } catch {
+    // 保存に失敗しても致命的ではないため無視する
+  }
+  return [...merged];
 }
 
 function initialWeekPlan() {
@@ -384,7 +286,7 @@ export default function App() {
   const [recipes, setRecipes] = useState(initialRecipes);
   const [weekPlan, setWeekPlan] = useState(initialWeekPlan);
   const [checked, setChecked] = useState(() => loadFromStorage("hc-checked", {}));
-  const [favorites, setFavorites] = useState(() => loadFromStorage("hc-favorites", []));
+  const [favorites, setFavorites] = useState(initialFavorites);
   const [tab, setTab] = useState("recipes");
   const [openRecipeId, setOpenRecipeId] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
